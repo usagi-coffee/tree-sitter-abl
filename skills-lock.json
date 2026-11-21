@@ -1,11 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "tree-sitter-optimize": {
       "source": "usagi-coffee/ai",
+      "commit": "1caecf6d748172fb652d74ddc7e9f24fd1353031",
       "sourceType": "github",
       "skillPath": ".agents/tree-sitter-optimize/SKILL.md",
-      "computedHash": "76a8081bca25d934688c9a29c8975de539b0b3841e4dd8e2950d8537c3494db9"
+      "computedHash": "7c1b638aacc723664243397f2fa746bcfb9386b50589bf3000e7e612862aad5b"
     }
   }
 }
