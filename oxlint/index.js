@@ -16,6 +16,7 @@ import { sharedOrderedPairInline } from "./rules/shared-ordered-pair-inline.js";
 import { sharedFieldOptionalTailInline } from "./rules/shared-field-optional-tail-inline.js";
 import { rightRecursiveClauseReuse } from "./rules/right-recursive-clause-reuse.js";
 import { multiUsePrivateDelimitedFieldInline } from "./rules/multi-use-private-delimited-field-inline.js";
+import { optionalDelimitedListInline } from "./rules/optional-delimited-list-inline.js";
 import { prefixedSelectorHeadExtraction } from "./rules/prefixed-selector-head-extraction.js";
 import { selectorOptionalHeadExtraction } from "./rules/selector-optional-head-extraction.js";
 import { hoistRulePrecedence } from "./rules/hoist-rule-precedence.js";
@@ -204,6 +205,7 @@ export {
   sharedFieldOptionalTailInline,
   rightRecursiveClauseReuse,
   multiUsePrivateDelimitedFieldInline,
+  optionalDelimitedListInline,
   prefixedSelectorHeadExtraction,
   selectorOptionalHeadExtraction,
   pairedMarkerFieldPrefix,
@@ -386,6 +388,7 @@ export default {
     "shared-field-optional-tail-inline": sharedFieldOptionalTailInline,
     "right-recursive-clause-reuse": rightRecursiveClauseReuse,
     "multi-use-private-delimited-field-inline": multiUsePrivateDelimitedFieldInline,
+    "optional-delimited-list-inline": optionalDelimitedListInline,
     "prefixed-selector-head-extraction": prefixedSelectorHeadExtraction,
     "selector-optional-head-extraction": selectorOptionalHeadExtraction,
     "paired-marker-field-prefix": pairedMarkerFieldPrefix,

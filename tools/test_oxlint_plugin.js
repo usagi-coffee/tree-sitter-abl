@@ -44,6 +44,7 @@ import "./test_keyword_helper.js";
 import "./test_selector_optional_head.js";
 import "./test_prefixed_selector_head.js";
 import "./test_private_delimited_field.js";
+import "./test_optional_delimited_list_inline.js";
 import "./test_right_recursive_clause.js";
 import "./test_right_recursive_sort_item_inline.js";
 import "./test_shared_field_optional_tail.js";

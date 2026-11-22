@@ -38,6 +38,7 @@
         "tree-sitter-optimize/shared-field-optional-tail-inline": "warn",
         "tree-sitter-optimize/right-recursive-clause-reuse": "warn",
         "tree-sitter-optimize/multi-use-private-delimited-field-inline": "warn",
+        "tree-sitter-optimize/optional-delimited-list-inline": "warn",
         "tree-sitter-optimize/prefixed-selector-head-extraction": "warn",
         "tree-sitter-optimize/selector-optional-head-extraction": "warn",
         "tree-sitter-optimize/paired-marker-field-prefix": "warn",
