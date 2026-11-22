@@ -242,6 +242,7 @@ export default grammar({
     $.__class_property_accessor_modifier,
     $.__compile_page_size_option,
     $.__compile_page_width_option,
+    $.__interface_body,
     $.__prompt_for_fields_after_window,
     $.__prompt_for_font_option,
     $.__put_parenthesized_count,
