@@ -1,3 +1,4 @@
+import { sharedKeywordChoiceSubset } from "./rules/shared-keyword-choice-subset.js";
 import { leftRecursiveOptionList } from "./rules/left-recursive-option-list.js";
 import { inlineBranchSeparatorBoundary } from "./rules/inline-branch-separator-boundary.js";
 import { singleUseChoiceSeparator } from "./rules/single-use-choice-separator.js";
@@ -238,6 +239,7 @@ export {
   triggersTerminalEnd,
   radioSetKeywordPrefix,
   streamDefinitionScopeReuse,
+  sharedKeywordChoiceSubset,
   storedProcedureParamNameExtraction,
   promptColorClauseExtraction,
   persistentRunSuffixExtraction,
@@ -418,6 +420,7 @@ export default {
     "triggers-terminal-end": triggersTerminalEnd,
     "radio-set-keyword-prefix": radioSetKeywordPrefix,
     "stream-definition-scope-reuse": streamDefinitionScopeReuse,
+    "shared-keyword-choice-subset": sharedKeywordChoiceSubset,
     "stored-procedure-param-name-extraction": storedProcedureParamNameExtraction,
     "prompt-color-clause-extraction": promptColorClauseExtraction,
     "persistent-run-suffix-extraction": persistentRunSuffixExtraction,
