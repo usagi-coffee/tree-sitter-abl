@@ -32,6 +32,7 @@ export default ({ kw }) => ({
       field("buffer", $._qualified_identifier),
       optional(seq($._kw_keys, "(", choice($._kw_rowid, $.__data_source_key_fields), ")")),
     ),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __data_source_key_fields: ($) =>
     seq(field("field", $._qualified_identifier), optional(seq(",", $.__data_source_key_fields))),
   // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
