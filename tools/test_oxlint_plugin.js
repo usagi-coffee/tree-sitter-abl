@@ -62,6 +62,7 @@ import "./test_sql_declare_cursor_keyword_body.js";
 import "./test_open_query_indexed_reposition_branch.js";
 import "./test_as_keyword_boundary.js";
 import "./test_single_use_keyword_field_choice_arm.js";
+import "./test_optional_field_choice_arm_inline.js";
 import "./test_single_use_list_choice_arm.js";
 import "./test_recursive_tail_reuse.js";
 import "./test_frame_header_terminal_phrases.js";

@@ -57,6 +57,7 @@
         "tree-sitter-optimize/open-query-indexed-reposition-branch": "warn",
         "tree-sitter-optimize/as-keyword-boundary": "warn",
         "tree-sitter-optimize/single-use-keyword-field-choice-arm": "warn",
+        "tree-sitter-optimize/optional-field-choice-arm-inline": "warn",
         "tree-sitter-optimize/single-use-list-choice-arm": "warn",
         "tree-sitter-optimize/frame-header-terminal-phrases": "warn",
         "tree-sitter-optimize/on-widget-tail-anywhere": "warn",
