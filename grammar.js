@@ -235,6 +235,7 @@ export default grammar({
     $._object_access_widget_prefix,
     $._format_colon_to,
     $.__temp_table_like_name,
+    $.__temp_table_serialize_name_phrase,
     $.__browse_flag_option,
     $.__browse_option_expression,
     $.__browse_options_phrase,
