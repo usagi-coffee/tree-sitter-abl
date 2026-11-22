@@ -3,17 +3,20 @@ export default ({ kw }) => ({
 
   // oxlint-disable-next-line tree-sitter-optimize/single-use-choice-sequence
   __update_prefix: ($) =>
-    seq($._kw_update, choice($._set_update_record_body, $.__update_fields_body)),
-
-  __update_fields_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-      optional(alias(kw("UNLESS-HIDDEN"), $.unless_hidden)),
-      $.__update_fields,
-      optional(alias($._go_on_phrase, $.go_on_phrase)),
-      optional($._frame_phrases),
-      optional($.editing_phrase),
+      $._kw_update,
+      choice(
+        $._set_update_record_body,
+        // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+        seq(
+          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          optional(alias(kw("UNLESS-HIDDEN"), $.unless_hidden)),
+          $.__update_fields,
+          optional(alias($._go_on_phrase, $.go_on_phrase)),
+          optional($._frame_phrases),
+          optional($.editing_phrase),
+        ),
+      ),
     ),
 
   // oxlint-disable-next-line tree-sitter-optimize/body-extraction
