@@ -620,6 +620,7 @@ export default ({ kw }) => ({
       field("name", $.identifier),
       alias($._method_parameters, $.parameters),
     ),
+  // oxlint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
   _closed_body: ($) => seq($.body, $._kw_end),
   _compound_body: ($) =>
     seq(
