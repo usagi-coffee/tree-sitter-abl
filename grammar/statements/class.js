@@ -318,22 +318,12 @@ export default ({ kw }) => ({
       seq(
         $._kw_as,
         $._class_type,
-        optional(
-          prec.right(
-            "class_method_extent",
-            seq($._kw_extent, optional(field("size", $._extent_size))),
-          ),
-        ),
+        optional(prec.right("class_method_extent", $.__class_method_return_extent_phrase)),
       ),
       seq(
         $._kw_like,
         field("like", $._qualified_identifier),
-        optional(
-          prec.right(
-            "class_method_extent",
-            seq($._kw_extent, optional(field("size", $._extent_size))),
-          ),
-        ),
+        optional(prec.right("class_method_extent", $.__class_method_return_extent_phrase)),
       ),
     ),
 
