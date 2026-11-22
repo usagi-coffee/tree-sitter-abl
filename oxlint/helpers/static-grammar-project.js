@@ -142,7 +142,7 @@ export function indexStaticGrammarProject(context, files) {
       const reference = referenceAt(code, index);
       if (!reference) continue;
       if (!reference.name) return null;
-      const use = { ...reference, owner, index };
+      const use = { ...reference, owner, index, file };
       const occurrences = references.get(use.name) ?? [];
       occurrences.push(use);
       references.set(use.name, occurrences);

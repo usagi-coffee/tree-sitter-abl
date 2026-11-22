@@ -3,6 +3,7 @@ import { inlineBranchSeparatorBoundary } from "./rules/inline-branch-separator-b
 import { singleUseChoiceSeparator } from "./rules/single-use-choice-separator.js";
 import { existingAlternativeBodyReuse } from "./rules/existing-alternative-body-reuse.js";
 import { sharedPrecedenceChoice } from "./rules/shared-precedence-choice.js";
+import { precedenceSequenceOwnerReuse } from "./rules/precedence-sequence-owner-reuse.js";
 import { keywordOptionalMarkerPrefix } from "./rules/keyword-optional-marker-prefix.js";
 import { optionalChoicePrefixHoist } from "./rules/optional-choice-prefix-hoist.js";
 import { optionalFlagPairExtraction } from "./rules/optional-flag-pair-extraction.js";
@@ -190,6 +191,7 @@ export {
   inlineBranchSeparatorBoundary,
   singleUseChoiceSeparator,
   existingAlternativeBodyReuse,
+  precedenceSequenceOwnerReuse,
   sharedPrecedenceChoice,
   keywordOptionalMarkerPrefix,
   optionalChoicePrefixHoist,
@@ -371,6 +373,7 @@ export default {
     "inline-branch-separator-boundary": inlineBranchSeparatorBoundary,
     "single-use-choice-separator": singleUseChoiceSeparator,
     "existing-alternative-body-reuse": existingAlternativeBodyReuse,
+    "precedence-sequence-owner-reuse": precedenceSequenceOwnerReuse,
     "shared-precedence-choice": sharedPrecedenceChoice,
     "keyword-optional-marker-prefix": keywordOptionalMarkerPrefix,
     "optional-choice-prefix-hoist": optionalChoicePrefixHoist,
