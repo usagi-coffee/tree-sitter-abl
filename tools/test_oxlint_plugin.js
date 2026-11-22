@@ -9185,6 +9185,117 @@ new RuleTester().run("optional-tail-choice-collapse", optionalTailChoiceCollapse
   ],
 });
 
+const optionalChoiceSiblingFixture = ({
+  head = 'alias(kw("SEALED"), $.sealed)',
+  tail = "$._route",
+  standalone = tail,
+  use = `optional(choice($.__parcel_options, ${standalone}))`,
+  caller = `choice("cancel", seq("send", $.parcel, ${use}))`,
+  extraRules = "",
+} = {}) => `
+  parcel_command: ($) => ${caller},
+  __parcel_options: ($) => seq(${head}, optional(${tail})),
+  ${extraRules}
+`;
+const modularOptionalChoiceSibling = (options) =>
+  `export default ({ kw }) => ({${optionalChoiceSiblingFixture(options)}});`;
+const siblingDiagnostic = {
+  message:
+    /__parcel_options is the head-plus-optional-tail branch.*ordered optional head and optional tail and removing __parcel_options/,
+};
+new RuleTester().run("optional-tail-choice-collapse", optionalTailChoiceCollapse, {
+  valid: [
+    modularOptionalChoiceSibling().replaceAll("__parcel_options", "parcel_options"),
+    modularOptionalChoiceSibling({ standalone: "$._different_route" }),
+    modularOptionalChoiceSibling({ tail: 'field("route", $._route)', standalone: "$._route" }),
+    modularOptionalChoiceSibling({
+      tail: "alias($._route, $.route)",
+      standalone: "alias($._route, $.destination)",
+    }),
+    modularOptionalChoiceSibling({ head: 'alias(kw("SEALED", settings), $.sealed)' }),
+    modularOptionalChoiceSibling({ head: 'alias(kw("SEALED", { offset: 0 }), $.sealed)' }),
+    modularOptionalChoiceSibling({ head: 'field("label", optional($.label))' }),
+    modularOptionalChoiceSibling({ tail: "alias(optional($._route), $.route)" }),
+    modularOptionalChoiceSibling({
+      extraRules: '_route: ($) => field("path", optional($.place)),',
+    }),
+    modularOptionalChoiceSibling({
+      extraRules: 'other: ($) => $["__parcel_options"],',
+    }),
+    modularOptionalChoiceSibling({ extraRules: "other: ($) => $[name]," }),
+    ...[
+      "choice($.__parcel_options, $._route)",
+      "optional(choice($._route, $.__parcel_options))",
+      "optional(choice(alias($.__parcel_options, $.options), $._route))",
+      "optional(choice($.__parcel_options, $._route, $.label))",
+      'field("options", optional(choice($.__parcel_options, $._route)))',
+    ].map((use) => modularOptionalChoiceSibling({ use })),
+    ...[
+      `alias(seq("send", optional(choice($.__parcel_options, $._route))), $.parcel)`,
+      `prec.right(seq("send", optional(choice($.__parcel_options, $._route))))`,
+      `custom(seq("send", optional(choice($.__parcel_options, $._route))))`,
+    ].map((caller) => modularOptionalChoiceSibling({ caller })),
+    ...["externals", "inline", "conflicts", "precedences"].map(
+      (key) =>
+        `export default grammar({ ${key}: ($) => [$.__parcel_options], rules: {${optionalChoiceSiblingFixture()}} });`,
+    ),
+    ...[
+      "parcel_command:",
+      "__parcel_options:",
+      "optional(choice(",
+      "choice($.__parcel_options",
+    ].map((start) =>
+      modularOptionalChoiceSibling().replace(
+        start,
+        `\n// oxlint-disable-next-line rule-to-test/optional-tail-choice-collapse\n${start}`,
+      ),
+    ),
+  ],
+  invalid: [
+    {
+      name: "hidden head with static keyword alias in a modular grammar",
+      code: modularOptionalChoiceSibling(),
+      errors: [siblingDiagnostic],
+    },
+    {
+      name: "the same field and alias wrap both tails in a standalone grammar",
+      code: `export default grammar({ rules: {${optionalChoiceSiblingFixture({
+        head: 'field("label", $.label)',
+        tail: 'field("route", alias($._route, $.route))',
+      })}} });`,
+      errors: [siblingDiagnostic],
+    },
+  ],
+});
+
+const optionalChoiceSiblingDirectory = mkdtempSync(join(tmpdir(), "abl-optional-sibling-"));
+try {
+  mkdirSync(join(optionalChoiceSiblingDirectory, "grammar"));
+  writeFileSync(
+    join(optionalChoiceSiblingDirectory, "grammar.js"),
+    `export default grammar({ externals: ($) => [$.__external_options], rules: {} });`,
+  );
+  writeFileSync(
+    join(optionalChoiceSiblingDirectory, "grammar", "routing.js"),
+    `export default () => ({ route: ($) => $["__routing_options"] });`,
+  );
+  const siblingFile = (name) => ({
+    cwd: optionalChoiceSiblingDirectory,
+    filename: join(optionalChoiceSiblingDirectory, "grammar", "parcel.js"),
+    code: modularOptionalChoiceSibling().replaceAll("__parcel_options", name),
+  });
+  new RuleTester().run(
+    "optional-tail-choice-collapse cross-file sibling",
+    optionalTailChoiceCollapse,
+    {
+      valid: [siblingFile("__external_options"), siblingFile("__routing_options")],
+      invalid: [{ ...siblingFile("__parcel_options"), errors: [siblingDiagnostic] }],
+    },
+  );
+} finally {
+  rmSync(optionalChoiceSiblingDirectory, { recursive: true, force: true });
+}
+
 const sharedCategoryName = "_identifier_or_qualified_name";
 const sharedCategoryRule = (
   body = "choice($.identifier, $.qualified_name)",
