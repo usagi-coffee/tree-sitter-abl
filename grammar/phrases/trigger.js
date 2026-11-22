@@ -16,6 +16,7 @@ export default ({ kw }) => ({
   __trigger_action: ($) =>
     choice(alias(seq(kw("DO"), $.__trigger_body_tail), $.trigger_body), $.__persistent_trigger),
 
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __trigger_event_list: ($) => seq($._events, optional(seq(",", $.__trigger_event_list))),
 
   __trigger_body_tail: ($) =>
