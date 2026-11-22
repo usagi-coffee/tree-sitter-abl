@@ -78,6 +78,7 @@ export default ({ kw }) => ({
     seq(kw("PARENT-FIELDS-BEFORE"), "(", $.__dataset_parent_fields_before, ")"),
   __dataset_parent_fields_before: ($) =>
     seq(field("before_field", $.identifier), optional(seq(",", $.__dataset_parent_fields_before))),
+  // oxlint-disable-next-line tree-sitter-optimize/optional-delimited-list-inline
   __dataset_parent_fields_after_phrase: ($) =>
     seq(kw("PARENT-FIELDS-AFTER"), "(", $.__dataset_parent_fields_after, ")"),
   __dataset_parent_fields_after: ($) =>
