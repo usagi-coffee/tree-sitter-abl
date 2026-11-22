@@ -123,6 +123,7 @@ export default ({ kw }) => ({
     ),
 
   _method_parameters: ($) => seq("(", optional($.__class_method_parameter_head), ")"),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __class_method_parameter_head: ($) =>
     seq(
       alias($.__class_method_parameter, $.parameter),
