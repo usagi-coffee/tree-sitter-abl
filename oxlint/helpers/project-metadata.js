@@ -1,12 +1,32 @@
 import { resolve } from "node:path";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 
-export function staticSourceTokens(source) {
-  return (
-    source.match(
-      /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[$A-Z_a-z][$\w]*|=>|[^\s]/g,
-    ) ?? []
-  ).filter((part) => !part.startsWith("//") && !part.startsWith("/*"));
+const sourceToken =
+  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[$A-Z_a-z][$\w]*|=>|[^\s]/g;
+
+export function staticSourceTokens(source, { includeComments = false } = {}) {
+  if (!includeComments)
+    return (source.match(sourceToken) ?? []).filter(
+      (value) => !value.startsWith("//") && !value.startsWith("/*"),
+    );
+  return Array.from(source.matchAll(sourceToken), (match) => {
+    const [value] = match;
+    const comment = value.startsWith("//") || value.startsWith("/*");
+    return { value, comment, offset: match.index };
+  });
+}
+
+export function projectGrammarFiles(context, sourceDirectories = []) {
+  const root = resolve(context.cwd, "grammar.js");
+  const files = new Set(existsSync(root) ? [root] : []);
+  for (const directory of ["grammar", ...sourceDirectories]) {
+    const path = resolve(context.cwd, directory);
+    if (!existsSync(path)) continue;
+    for (const entry of readdirSync(path, { recursive: true })) {
+      if (/\.[cm]?js$/.test(entry)) files.add(resolve(path, entry));
+    }
+  }
+  return files;
 }
 
 export function usedOutsideFile(
@@ -15,18 +35,8 @@ export function usedOutsideFile(
   { wholeName = false, except = [], caseInsensitiveLiteral = false, sourceDirectories = [] } = {},
 ) {
   const filename = resolve(context.cwd, context.filename);
-  const directories = new Set(
-    ["grammar", ...sourceDirectories].map((directory) => resolve(context.cwd, directory)),
-  );
-  const root = resolve(context.cwd, "grammar.js");
-  const files = new Set(existsSync(root) ? [root] : []);
   try {
-    for (const directory of directories) {
-      if (!existsSync(directory)) continue;
-      for (const entry of readdirSync(directory, { recursive: true })) {
-        if (/\.[cm]?js$/.test(entry)) files.add(resolve(directory, entry));
-      }
-    }
+    const files = projectGrammarFiles(context, sourceDirectories);
     const matchesTokens = typeof nameOrMatch === "function" ? nameOrMatch : null;
     const name = matchesTokens ? "" : nameOrMatch;
     const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

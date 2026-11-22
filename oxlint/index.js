@@ -2,6 +2,7 @@ import { leftRecursiveOptionList } from "./rules/left-recursive-option-list.js";
 import { inlineBranchSeparatorBoundary } from "./rules/inline-branch-separator-boundary.js";
 import { singleUseChoiceSeparator } from "./rules/single-use-choice-separator.js";
 import { existingAlternativeBodyReuse } from "./rules/existing-alternative-body-reuse.js";
+import { sharedPrecedenceChoice } from "./rules/shared-precedence-choice.js";
 import { keywordOptionalMarkerPrefix } from "./rules/keyword-optional-marker-prefix.js";
 import { optionalChoicePrefixHoist } from "./rules/optional-choice-prefix-hoist.js";
 import { optionalFlagPairExtraction } from "./rules/optional-flag-pair-extraction.js";
@@ -186,6 +187,7 @@ export {
   inlineBranchSeparatorBoundary,
   singleUseChoiceSeparator,
   existingAlternativeBodyReuse,
+  sharedPrecedenceChoice,
   keywordOptionalMarkerPrefix,
   optionalChoicePrefixHoist,
   optionalFlagPairExtraction,
@@ -363,6 +365,7 @@ export default {
     "inline-branch-separator-boundary": inlineBranchSeparatorBoundary,
     "single-use-choice-separator": singleUseChoiceSeparator,
     "existing-alternative-body-reuse": existingAlternativeBodyReuse,
+    "shared-precedence-choice": sharedPrecedenceChoice,
     "keyword-optional-marker-prefix": keywordOptionalMarkerPrefix,
     "optional-choice-prefix-hoist": optionalChoicePrefixHoist,
     "optional-flag-pair-extraction": optionalFlagPairExtraction,
