@@ -28,6 +28,7 @@ export default ({ kw }) => ({
   __enum_members: ($) =>
     prec.right(seq(alias($.__enum_member, $.member), optional($.__enum_members))),
 
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __enum_member_value_head: ($) =>
     seq($.identifier, optional(seq(",", $.__enum_member_value_head))),
 });
