@@ -133,7 +133,7 @@ export default ({ kw }) => ({
       $.__sql_select_columns,
       optional($.__sql_into_clause),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
   __sql_select_columns: ($) =>
     seq(field("column", $.__sql_select_item), optional(seq(",", $.__sql_select_columns))),
   __sql_select_from_body: ($) =>
