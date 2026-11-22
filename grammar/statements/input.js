@@ -12,6 +12,7 @@ export default ({ kw }) => ({
         optional(choice($.__input_binary_tail, $._echo_map_unbuffered_convert_tail)),
       ),
     ),
+  // oxlint-disable-next-line tree-sitter-optimize/optional-tail-choice-collapse
   __input_binary_tail: ($) =>
     seq(alias(kw("BINARY"), $.binary), optional($._echo_map_unbuffered_convert_tail)),
 
