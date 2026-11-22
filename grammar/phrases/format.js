@@ -228,6 +228,7 @@ export default ({ kw }) => ({
         ),
       ),
     ),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __format_combo_box_values: ($) =>
     seq($.__format_radio_set_value, optional(seq(",", $.__format_combo_box_values))),
   __format_view_as_tail: ($) =>
