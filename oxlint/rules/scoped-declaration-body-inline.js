@@ -21,6 +21,7 @@ import { indexStaticGrammarProject } from "../helpers/static-grammar-project.js"
 const id = "scoped-declaration-body-inline";
 const word = /^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$/;
 const closer = new Set([";", "."]);
+const blockDelimiter = new Set([":", ".", "{"]);
 const isCall = (node, name, arity) =>
   callName(node) === name && !node.optional && node.arguments.length === arity;
 const bare = (node) => (node?.optional ? null : memberName(node));
@@ -212,6 +213,99 @@ function repeatedOptionsBody(body) {
     : null;
 }
 
+function optionalArgument(node) {
+  return isCall(node, "optional", 1) ? node.arguments[0] : null;
+}
+
+function usableRule(context, property) {
+  return (
+    property &&
+    !property.computed &&
+    !property.value.async &&
+    property.value.params.length === 1 &&
+    !suppressed(context, property) &&
+    !suppressed(context, property.value.body)
+  );
+}
+
+function inheritedCompoundBody(context, body, keyword, local) {
+  if (!isCall(body, "seq", 3)) return null;
+  const [declared, optionalInheritance, block] = body.arguments;
+  const value = requiredSymbolField(declared);
+  const inheritance = optionalArgument(optionalInheritance);
+  const compound = bare(block);
+  if (
+    !(visible(value) || shared(value)) ||
+    !isCall(inheritance, "seq", 3) ||
+    !compound?.startsWith("__")
+  )
+    return null;
+
+  const [inheritanceKeyword, parent, optionalContinuation] = inheritance.arguments;
+  const continuation = bare(optionalArgument(optionalContinuation));
+  const continuationRule = local.get(continuation);
+  const compoundRule = local.get(compound);
+  if (
+    !(shared(bare(inheritanceKeyword)) || staticKeyword(inheritanceKeyword)) ||
+    requiredSymbolField(parent) !== value ||
+    fieldName(parent) === fieldName(declared) ||
+    !continuation?.startsWith("__") ||
+    !usableRule(context, continuationRule) ||
+    !usableRule(context, compoundRule)
+  )
+    return null;
+
+  const continuationBody = continuationRule.value.body;
+  const compoundBody = compoundRule.value.body;
+  if (!isCall(continuationBody, "seq", 3) || !isCall(compoundBody, "seq", 4)) return null;
+  const [separator, sibling, rest] = continuationBody.arguments;
+  const [opening, optionalItems, closingKeyword, optionalQualifier] = compoundBody.arguments;
+  const items = bare(optionalArgument(optionalItems));
+  const qualifier = optionalArgument(optionalQualifier);
+  if (
+    separator.value !== "," ||
+    requiredSymbolField(sibling) !== value ||
+    fieldName(sibling) !== fieldName(parent) ||
+    bare(optionalArgument(rest)) !== continuation ||
+    !items?.startsWith("__") ||
+    !(shared(bare(closingKeyword)) || staticKeyword(closingKeyword)) ||
+    !qualifier ||
+    context.sourceCode.getText(qualifier) !== context.sourceCode.getText(keyword)
+  )
+    return null;
+
+  return { value, inheritanceKeyword, continuation, compound, opening, items, closingKeyword };
+}
+
+function isDeclarationType(definition, definitions) {
+  if (!definition) return false;
+  if (isNonemptyFieldValue(definition)) return true;
+  const { source, start, end } = definition;
+  const alternatives = sourceCall(source, start, end, "choice");
+  return (
+    alternatives?.length >= 2 &&
+    alternatives.every((part) => {
+      const symbol = sourceSymbol(source, part);
+      return (visible(symbol) || shared(symbol)) && definitions.get(symbol);
+    })
+  );
+}
+
+function isCompoundOpener(node, externals) {
+  const parts = callName(node) === "choice" && !node.optional ? node.arguments : [node];
+  return (
+    parts.length > 0 &&
+    parts.every(
+      (part) =>
+        blockDelimiter.has(part.value) ||
+        externals.has(bare(part)) ||
+        (isCall(part, "alias", 2) &&
+          externals.has(bare(part.arguments[0])) &&
+          blockDelimiter.has(part.arguments[1].value)),
+    )
+  );
+}
+
 function isTargetCategory(name, definitions, unretained, externals) {
   if (unretained.has(name)) return false;
   const definition = definitions.get(name);
@@ -246,29 +340,27 @@ function candidate(context, owner, local) {
   const prefix = bare(prefixUse);
   const prefixRule = local.get(prefix);
   const sequence = prefixRule?.value.body;
-  if (!prefix?.startsWith("__") || !isCall(sequence, "seq", 3)) return null;
-  const [scope, keyword, use] = sequence.arguments;
-  const scopeName = bare(scope);
+  const keywordScoped = !right && isCall(sequence, "seq", 2);
+  if (!prefix?.startsWith("__") || !(keywordScoped || isCall(sequence, "seq", 3))) return null;
+  const [keyword, use] = sequence.arguments.slice(-2);
+  const scopeName = keywordScoped ? null : bare(sequence.arguments[0]);
   const keywordName = bare(keyword);
   const name = bare(use);
   const bodyRule = local.get(name);
   const body = bodyRule?.value.body;
-  const parts = right ? repeatedOptionsBody(body) : optionalTailBody(body);
+  const parts = keywordScoped
+    ? inheritedCompoundBody(context, body, keyword, local)
+    : right
+      ? repeatedOptionsBody(body)
+      : optionalTailBody(body);
   if (
-    !shared(scopeName) ||
+    (!keywordScoped && !shared(scopeName)) ||
     !(keywordName || staticKeyword(keyword)) ||
     keyword.optional ||
     !name?.startsWith("__") ||
     !parts ||
     !(bare(end)?.startsWith("_") || closer.has(end.value)) ||
-    [owner, prefixRule, bodyRule].some(
-      (property) =>
-        property.computed ||
-        property.value.async ||
-        property.value.params.length !== 1 ||
-        suppressed(context, property) ||
-        suppressed(context, property.value.body),
-    )
+    [owner, prefixRule, bodyRule].some((property) => !usableRule(context, property))
   )
     return null;
 
@@ -346,6 +438,12 @@ export const scopedDeclarationBodyInline = rule(
       targetValue,
       optionKeywords,
       optionValues,
+      inheritanceKeyword,
+      continuation,
+      compound,
+      opening,
+      items,
+      closingKeyword,
       end,
     } of candidates) {
       if (
@@ -356,14 +454,35 @@ export const scopedDeclarationBodyInline = rule(
         !singleUseIn(references, name, prefix) ||
         !singleUseIn(references, prefix, owner) ||
         references.get(owner)?.some((use) => !safeOwnerUse(use)) ||
-        !isScopeOpener(definitions.get(scopeName), definitions) ||
+        (scopeName && !isScopeOpener(definitions.get(scopeName), definitions)) ||
         (keywordName && !keywordRule(definitions.get(keywordName))) ||
-        (bare(end) && !isTerminator(definitions.get(bare(end)))) ||
-        !isNonemptyFieldValue(definitions.get(value))
+        (bare(end) && !isTerminator(definitions.get(bare(end))))
       )
         continue;
 
-      if (connector) {
+      let shape;
+      if (compound) {
+        const markers = [keywordName, bare(inheritanceKeyword), bare(closingKeyword)].filter(
+          Boolean,
+        );
+        if (
+          [continuation, compound, items].some(
+            (symbol) =>
+              restricted.has(symbol) ||
+              definitions.get(symbol)?.file !== current ||
+              references.get(symbol)?.some((use) => !use.owner),
+          ) ||
+          markers.some(
+            (symbol) => externals.has(symbol) || !keywordRule(definitions.get(symbol)),
+          ) ||
+          !isDeclarationType(definitions.get(value), definitions) ||
+          !isCompoundOpener(opening, externals)
+        )
+          continue;
+        shape = "a required type, optional inheritance, and a retained compound body";
+      } else if (!isNonemptyFieldValue(definitions.get(value))) {
+        continue;
+      } else if (connector) {
         if (
           [connector, ...optionKeywords].some(
             (symbol) => externals.has(symbol) || !keywordRule(definitions.get(symbol)),
@@ -376,13 +495,13 @@ export const scopedDeclarationBodyInline = rule(
           )
         )
           continue;
+        shape = "a linked target and repeated options";
       } else if (!isOptionSequence(definitions.get(options))) {
         continue;
+      } else {
+        shape = "a required field and optional tail";
       }
 
-      const shape = connector
-        ? "a linked target and repeated options"
-        : "a required field and optional tail";
       report(
         context,
         bodyRule,

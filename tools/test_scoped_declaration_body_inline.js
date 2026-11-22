@@ -74,6 +74,44 @@ const linkedWarning = (name, source = linkedCode) => ({
   ],
 });
 
+const nominated = 'field("label", $._label_type)';
+const ancestor = 'field("ancestor", $._label_type)';
+const inheritanceClause = `seq($._bases, ${ancestor}, optional($.__ancestor_tail))`;
+const inheritance = `optional(${inheritanceClause})`;
+const opener = 'choice(alias($._scanner_opener, ":"), $._scanner_end)';
+const qualifiedCode = `export default ({ kw }) => ({
+  family: ($) => seq($.__family_open, $._cutoff),
+  __family_open: ($) => seq($._family, $.__family_layout),
+  __family_layout: ($) => seq(${nominated}, ${inheritance}, $.__family_members),
+  __ancestor_tail: ($) => seq(",", ${ancestor}, optional($.__ancestor_tail)),
+  __family_members: ($) => seq(${opener}, optional($.__entries), $._finish, optional($._family)),
+  __entries: ($) => repeat1($.word_token),
+  word_token: ($) => token(/[a-z]+/),
+});`;
+const qualifiedRoot = (metadata = "") =>
+  `export default grammar({
+    externals: ($) => [$._scanner_opener, $._scanner_end],
+    ${metadata}
+    rules: {
+      _family: ($) => kw("FAMILY"),
+      _bases: ($) => kw("FROM"),
+      _finish: ($) => kw("FINISH"),
+      _label_type: ($) => choice($.word_token, $.path_type),
+      path_type: ($) => seq($.word_token, "/", $.word_token),
+      _cutoff: ($) => choice(".", ";"),
+    },
+  });`;
+const modifiedBlock = (name, before, after) => fixture(name, qualifiedCode.replace(before, after));
+const blockWarning = (name, source = qualifiedCode) => ({
+  ...fixture(name, source),
+  errors: [
+    {
+      message:
+        /__family_layout supplies a required type, optional inheritance, and a retained compound body to __family_open.*grammar\.inline/,
+    },
+  ],
+});
+
 try {
   mkdirSync(join(cwd, "grammar"));
   writeFileSync(root, rootCode());
@@ -231,6 +269,116 @@ try {
   ]) {
     writeFileSync(outside, `export default () => ({ other: ($) => ${use} });`);
     test([fixture(name, linkedCode)]);
+  }
+  rmSync(outside);
+
+  writeFileSync(root, qualifiedRoot("inline: ($) => [$._family, $._bases],"));
+  test(
+    [
+      modifiedBlock(
+        "compound declaration suppression",
+        "__family_layout:",
+        `${directive}\n  __family_layout:`,
+      ),
+      modifiedBlock("inheritance field suppression", ancestor, `\n  ${directive}\n  ${ancestor}`),
+      modifiedBlock(
+        "compound boundary suppression",
+        "__family_members:",
+        `${directive}\n  __family_members:`,
+      ),
+      modifiedBlock(
+        "wrapped declaration body",
+        "$.__family_layout",
+        'field("layout", $.__family_layout)',
+      ),
+      modifiedBlock(
+        "aliased compound body",
+        "$.__family_members",
+        "alias($.__family_members, $.block)",
+      ),
+      modifiedBlock("optional compound body", "$.__family_members", "optional($.__family_members)"),
+      modifiedBlock("lexical declaration opener", "$._family", "token($._family)"),
+      modifiedBlock("required inheritance", inheritance, inheritanceClause),
+      modifiedBlock("lexical inheritance keyword", "$._bases", 'token("FROM")'),
+      modifiedBlock("optional declared type", nominated, 'field("label", optional($._label_type))'),
+      modifiedBlock("different inherited type", ancestor, 'field("ancestor", $.word_token)'),
+      modifiedBlock(
+        "renamed ancestor continuation field",
+        `seq(",", ${ancestor}`,
+        'seq(",", field("other", $._label_type)',
+      ),
+      modifiedBlock("different ancestor continuation separator", 'seq(",",', 'seq("/",'),
+      modifiedBlock(
+        "nonrecursive ancestor continuation",
+        `seq(",", ${ancestor}, optional($.__ancestor_tail))`,
+        `seq(",", ${ancestor}, optional($.__entries))`,
+      ),
+      modifiedBlock(
+        "named alias on block delimiter",
+        'alias($._scanner_opener, ":")',
+        "alias($._scanner_opener, $.block_opener)",
+      ),
+      modifiedBlock("different close qualifier", "optional($._family)", "optional($._bases)"),
+      modifiedBlock("no declaration terminator", "$._cutoff", "$.word_token"),
+    ],
+    [
+      blockWarning("scoped declaration with an inherited type list"),
+      blockWarning(
+        "literal declaration keywords and delimiters",
+        qualifiedCode
+          .replaceAll("$._family,", '"FAMILY",')
+          .replace("optional($._family)", 'optional("FAMILY")')
+          .replace("$._bases", 'kw("FROM")')
+          .replace("$._finish", '"FINISH"')
+          .replace(opener, '"{"')
+          .replace("$._cutoff", '";"'),
+      ),
+      blockWarning(
+        "unrelated inheritance suppression",
+        qualifiedCode.replace(
+          ancestor,
+          `\n    // oxlint-disable-next-line rule-to-test/list-head-extraction\n    ${ancestor}`,
+        ),
+      ),
+    ],
+  );
+
+  for (const [name, source] of [
+    [
+      "preexisting compound declaration body inline",
+      qualifiedRoot("inline: ($) => [$.__family_layout],"),
+    ],
+    ["inlined retained compound boundary", qualifiedRoot("inline: ($) => [$.__family_members],")],
+    [
+      "computed inline entry for retained compound boundary",
+      qualifiedRoot('inline: ($) => [$["__family_members"]],'),
+    ],
+    [
+      "external ancestor continuation",
+      qualifiedRoot().replace("$._scanner_end]", "$._scanner_end, $.__ancestor_tail]"),
+    ],
+    [
+      "declaration body in reserved metadata",
+      qualifiedRoot("reserved: { global: ($) => [$.__family_layout] },"),
+    ],
+    [
+      "nullable type definition",
+      qualifiedRoot().replace("choice($.word_token, $.path_type)", "optional($.word_token)"),
+    ],
+    ["unknown type alternative", qualifiedRoot().replace("$.path_type)", "$.missing_type)")],
+  ]) {
+    writeFileSync(root, source);
+    test([fixture(name, qualifiedCode)]);
+  }
+
+  writeFileSync(root, qualifiedRoot());
+  for (const [name, use] of [
+    ["compound declaration body used elsewhere", "$.__family_layout"],
+    ["compound owner used as an immediate token", "token.immediate($.family)"],
+    ["compound owner used under a named alias", "alias($.family, $.other_family)"],
+  ]) {
+    writeFileSync(outside, `export default () => ({ other: ($) => ${use} });`);
+    test([fixture(name, qualifiedCode)]);
   }
 } finally {
   rmSync(cwd, { recursive: true, force: true });
