@@ -40,6 +40,7 @@ export default ({ kw }) => ({
   __wait_for_focus_phrase: ($) => seq($._kw_focus, field("focus", $.widget_phrase)),
   __wait_for_pause_phrase: ($) => seq(kw("PAUSE"), field("duration", $._expression)),
 
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __wait_for_widgets: ($) => seq($.widget_phrase, optional(seq(",", $.__wait_for_widgets))),
   // oxlint-disable-next-line tree-sitter-optimize/single-use-field-sequence
   __wait_for_event_list: ($) =>
