@@ -231,8 +231,6 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __format_combo_box_values: ($) =>
     seq($.__format_radio_set_value, optional(seq(",", $.__format_combo_box_values))),
-  __format_view_as_tail: ($) =>
-    prec.right(choice(seq($.size_phrase, optional($._tooltip_phrase)), $._tooltip_phrase)),
   // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline, tree-sitter-optimize/shared-precedence-sequence-inline
   _format_view_as: ($) =>
     prec.right(
@@ -240,11 +238,11 @@ export default ({ kw }) => ({
         // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         kw("VIEW-AS"),
         choice(
-          seq($._kw_text, optional($.__format_view_as_tail)),
+          seq($._kw_text, optional($._size_tooltip_tail)),
           // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-          seq(kw("TOGGLE-BOX"), optional($.__format_view_as_tail)),
+          seq(kw("TOGGLE-BOX"), optional($._size_tooltip_tail)),
           // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
-          seq($._kw_fill_in, optional($._kw_native), optional($.__format_view_as_tail)),
+          seq($._kw_fill_in, optional($._kw_native), optional($._size_tooltip_tail)),
           alias($.__format_editor_phrase, $.editor_phrase),
           alias($.__format_radio_set_phrase, $.radio_set_phrase),
           alias($.__format_combo_box_phrase, $.combo_box_phrase),
