@@ -3,6 +3,7 @@ export default ({ kw }) => ({
     prec.left(
       seq(
         kw("DISPLAY", { offset: 4 }),
+        // oxlint-disable-next-line tree-sitter-optimize/statement-prefix-body-inline
         choice($.__display_browse_body, $.__display_fields_body, $._terminator),
       ),
     ),
