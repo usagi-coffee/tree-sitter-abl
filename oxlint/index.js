@@ -33,6 +33,7 @@ import { formLabelClauseExtraction } from "./rules/form-label-clause-extraction.
 import { sqlDeclareCursorKeywordBody } from "./rules/sql-declare-cursor-keyword-body.js";
 import { openQueryIndexedRepositionBranch } from "./rules/open-query-indexed-reposition-branch.js";
 import { asKeywordBoundary } from "./rules/as-keyword-boundary.js";
+import { singleUseKeywordFieldChoiceArm } from "./rules/single-use-keyword-field-choice-arm.js";
 import { singleUseListChoiceArm } from "./rules/single-use-list-choice-arm.js";
 import { frameHeaderTerminalPhrases } from "./rules/frame-header-terminal-phrases.js";
 import { onWidgetTailAnywhere } from "./rules/on-widget-tail-anywhere.js";
@@ -221,6 +222,7 @@ export {
   sqlDeclareCursorKeywordBody,
   openQueryIndexedRepositionBranch,
   asKeywordBoundary,
+  singleUseKeywordFieldChoiceArm,
   singleUseListChoiceArm,
   frameHeaderTerminalPhrases,
   onWidgetTailAnywhere,
@@ -396,6 +398,7 @@ export default {
     "sql-declare-cursor-keyword-body": sqlDeclareCursorKeywordBody,
     "open-query-indexed-reposition-branch": openQueryIndexedRepositionBranch,
     "as-keyword-boundary": asKeywordBoundary,
+    "single-use-keyword-field-choice-arm": singleUseKeywordFieldChoiceArm,
     "single-use-list-choice-arm": singleUseListChoiceArm,
     "frame-header-terminal-phrases": frameHeaderTerminalPhrases,
     "on-widget-tail-anywhere": onWidgetTailAnywhere,

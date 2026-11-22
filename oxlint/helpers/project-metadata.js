@@ -1,15 +1,27 @@
 import { resolve } from "node:path";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 
-const sourceToken =
-  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[$A-Z_a-z][$\w]*|=>|[^\s]/g;
+const sourceTokenPrefix =
+  /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[$A-Z_a-z][$\w]*|=>/;
+const sourceToken = new RegExp(`${sourceTokenPrefix.source}|[^\\s]`, "g");
 
-export function staticSourceTokens(source, { includeComments = false } = {}) {
+// Keep regex literals atomic when scanning the delimiters of static grammar DSL.
+const regexToken = /\/(?:\\.|\[(?:\\.|[^\]\\\r\n])*\]|[^/\[\\\r\n])+\/[a-z]*/;
+const sourceTokenWithRegex = new RegExp(
+  `${sourceTokenPrefix.source}|${regexToken.source}|[^\\s]`,
+  "g",
+);
+
+export function staticSourceTokens(
+  source,
+  { includeComments = false, regexLiterals = false } = {},
+) {
+  const pattern = regexLiterals ? sourceTokenWithRegex : sourceToken;
   if (!includeComments)
-    return (source.match(sourceToken) ?? []).filter(
+    return (source.match(pattern) ?? []).filter(
       (value) => !value.startsWith("//") && !value.startsWith("/*"),
     );
-  return Array.from(source.matchAll(sourceToken), (match) => {
+  return Array.from(source.matchAll(pattern), (match) => {
     const [value] = match;
     const comment = value.startsWith("//") || value.startsWith("/*");
     return { value, comment, offset: match.index };
