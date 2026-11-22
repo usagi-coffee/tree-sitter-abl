@@ -155,6 +155,7 @@ import { multiUsePrivateKeywordChoiceInline } from "./rules/multi-use-private-ke
 import { multiUsePrivateKeywordAliasChoiceInline } from "./rules/multi-use-private-keyword-alias-choice-inline.js";
 import { multiUsePrivateFlagChoiceInline } from "./rules/multi-use-private-flag-choice-inline.js";
 import { multiUseRequiredTailChoiceInline } from "./rules/multi-use-required-tail-choice-inline.js";
+import { nestedOptionalTailChoiceInline } from "./rules/nested-optional-tail-choice-inline.js";
 import { multiUsePrivateKeywordFieldInline } from "./rules/multi-use-private-keyword-field-inline.js";
 import { sharedKeywordInline } from "./rules/shared-keyword-inline.js";
 import { singleUseSharedSequenceInline } from "./rules/single-use-shared-sequence-inline.js";
@@ -341,6 +342,7 @@ export {
   multiUsePrivateKeywordAliasChoiceInline,
   multiUsePrivateFlagChoiceInline,
   multiUseRequiredTailChoiceInline,
+  nestedOptionalTailChoiceInline,
   multiUsePrivateKeywordFieldInline,
   singleUseSharedChoiceInline,
   sharedKeywordInline,
@@ -518,6 +520,7 @@ export default {
     "multi-use-private-keyword-alias-choice-inline": multiUsePrivateKeywordAliasChoiceInline,
     "multi-use-private-flag-choice-inline": multiUsePrivateFlagChoiceInline,
     "multi-use-required-tail-choice-inline": multiUseRequiredTailChoiceInline,
+    "nested-optional-tail-choice-inline": nestedOptionalTailChoiceInline,
     "multi-use-private-keyword-field-inline": multiUsePrivateKeywordFieldInline,
     "shared-keyword-inline": sharedKeywordInline,
     "single-use-shared-sequence-inline": singleUseSharedSequenceInline,
