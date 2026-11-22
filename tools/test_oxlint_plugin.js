@@ -1,3 +1,4 @@
+import "./test_hyphenated_keyword_token_group.js";
 import "./test_keyword_list_choice_arm.js";
 import "./test_required_choice_arm_body.js";
 import "./test_required_list_body_tail.js";

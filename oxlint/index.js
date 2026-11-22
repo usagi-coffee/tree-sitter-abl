@@ -186,9 +186,11 @@ import { keywordReuse } from "./rules/keyword-reuse.js";
 import { inlineKeywordOwner } from "./rules/inline-keyword-owner.js";
 import { sharedChoice } from "./rules/shared-choice.js";
 import { tailExtraction } from "./rules/tail-extraction.js";
+import { hyphenatedKeywordTokenGroup } from "./rules/hyphenated-keyword-token-group.js";
 import { tokenPacking } from "./rules/token-packing.js";
 
 export {
+  hyphenatedKeywordTokenGroup,
   leftRecursiveOptionList,
   inlineBranchSeparatorBoundary,
   singleUseChoiceSeparator,
@@ -561,6 +563,7 @@ export default {
     "inline-keyword-owner": inlineKeywordOwner,
     "shared-choice": sharedChoice,
     "tail-extraction": tailExtraction,
+    "hyphenated-keyword-token-group": hyphenatedKeywordTokenGroup,
     "token-packing": tokenPacking,
   },
 };
