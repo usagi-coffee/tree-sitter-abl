@@ -224,6 +224,7 @@ export const inline = ($) => [
   $._routine_access_modifier,
   $._kw_for,
   $._kw_catch_as,
+  $._kw_with,
 ];
 
 export default ({ kw }) => ({
