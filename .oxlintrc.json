@@ -210,7 +210,6 @@
         "tree-sitter-optimize/forwarding-rule": "warn",
         "tree-sitter-optimize/shared-choice": "warn",
         "tree-sitter-optimize/tail-extraction": "warn",
-        "tree-sitter-optimize/hyphenated-keyword-token-group": "warn",
         "tree-sitter-optimize/token-packing": "warn"
       }
     }

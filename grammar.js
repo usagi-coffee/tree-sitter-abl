@@ -4,7 +4,7 @@ import commonRules from "./grammar/core/common.js";
 import coreExpressions from "./grammar/core/expressions.js";
 import coreStatements from "./grammar/core/statements.js";
 import expressions from "./grammar/expressions/index.js";
-import { keywordToken, kw } from "./grammar/helpers/keywords.js";
+import { kw } from "./grammar/helpers/keywords.js";
 import { label_identifier, numeric_identifier } from "./grammar/helpers/label-keywords.js";
 import keywordRules, {
   COMPARISON_OPERATORS,
@@ -15,20 +15,18 @@ import phrases from "./grammar/phrases/index.js";
 import precedences from "./grammar/precedences/index.js";
 import statements from "./grammar/statements/index.js";
 
-const GROUPED_SYSTEM_HANDLE_WORDS = [
+const SYSTEM_HANDLE_WORDS = [
   "ACTIVE-WINDOW",
-  "COLOR-TABLE",
-  "CURRENT-WINDOW",
-  "DEFAULT-WINDOW",
-  "FONT-TABLE",
-];
-const INDIVIDUAL_SYSTEM_HANDLE_WORDS = [
   "CLIPBOARD",
+  "COLOR-TABLE",
   "COMPILER",
+  "CURRENT-WINDOW",
   "DEBUGGER",
+  "DEFAULT-WINDOW",
   "ERROR-STATUS",
   "FILE-INFO",
   "FOCUS",
+  "FONT-TABLE",
   "LAST-EVENT",
   "RCODE-INFO",
   "SELF",
@@ -39,7 +37,6 @@ const INDIVIDUAL_SYSTEM_HANDLE_WORDS = [
   "THIS-OBJECT",
   "THIS-PROCEDURE",
 ];
-const groupedSystemHandle = new RegExp(GROUPED_SYSTEM_HANDLE_WORDS.join("|"), "i");
 
 const MACRO = `\\{(?:&[0-9A-Za-z_-]+|[0-9A-Za-z_-]+)\\}`;
 const NAME_CHARS = `[A-Za-z0-9_\\-&#%$]`;
@@ -972,10 +969,7 @@ export default grammar({
       system_handle_identifier: ($) =>
         alias(
           choice(
-            keywordToken(groupedSystemHandle, "keyword"),
-            ...INDIVIDUAL_SYSTEM_HANDLE_WORDS.map((word) =>
-              kw(word, { precedence: "keyword", alias: false }),
-            ),
+            ...SYSTEM_HANDLE_WORDS.map((word) => kw(word, { precedence: "keyword", alias: false })),
           ),
           $.identifier,
         ),

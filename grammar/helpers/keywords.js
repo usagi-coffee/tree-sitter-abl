@@ -5,20 +5,16 @@
 // Preferred keywords must beat broad value/identifier tokens in the same lexer state.
 const lexicalPrecedences = { keyword: 1 };
 
-export function keywordToken(pattern, precedence) {
+export function kw(word, options) {
+  const { alias: aliasName = word, offset, precedence } = options || {};
   if (precedence !== undefined && !Object.hasOwn(lexicalPrecedences, precedence)) {
     throw new Error(`Unknown keyword lexical precedence: ${precedence}`);
   }
-  return token(precedence === undefined ? pattern : prec(lexicalPrecedences[precedence], pattern));
-}
-
-export function kw(word, options) {
-  const { alias: aliasName = word, offset, precedence } = options || {};
   // alias: false keeps the token available for an enclosing named alias.
-  const keywordRule = (pattern) => {
-    const rule = keywordToken(pattern, precedence);
-    return aliasName === false ? rule : alias(rule, aliasName);
-  };
+  const keywordRule = (pattern) =>
+    aliasName === false ? keywordToken(pattern) : alias(keywordToken(pattern), aliasName);
+  const keywordToken = (pattern) =>
+    token(precedence === undefined ? pattern : prec(lexicalPrecedences[precedence], pattern));
   const off = Number.isInteger(offset) ? offset - 1 : -1; // default: require full word
 
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
