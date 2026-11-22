@@ -244,6 +244,7 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_by: ($) => kw("BY"),
   _kw_no_undo: ($) => kw("NO-UNDO"),
+  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_of: ($) => kw("OF"),
   _kw_like: ($) => kw("LIKE"),
   _kw_as: ($) => kw("AS"),
