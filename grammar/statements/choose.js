@@ -24,6 +24,7 @@ export default ({ kw }) => ({
   __choose_option: ($) =>
     choice(
       alias($._kw_auto_return, $.auto_return),
+      // oxlint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
       seq($._kw_color, field("color", $.color_phrase)),
       alias($._go_on_phrase, $.go_on),
       seq($._kw_keys, field("keys", $.identifier)),
