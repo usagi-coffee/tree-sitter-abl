@@ -38,6 +38,7 @@ export const WIDGETS = [
 ];
 
 export const inline = ($) => [
+  $._kw_on,
   $._kw_and,
   $._kw_alias,
   $._kw_average,
