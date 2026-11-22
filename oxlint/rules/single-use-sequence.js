@@ -21,6 +21,76 @@ import {
 const optionalValue = (node) =>
   callName(node) === "optional" && node.arguments.length === 1 ? node.arguments[0] : null;
 const keyword = (node) => memberName(node)?.startsWith("_kw_") || isStaticKeywordCall(node);
+const keywordToken = (node) =>
+  keyword(node) ||
+  (node?.type === "Literal" && typeof node.value === "string" && /^[a-z]/i.test(node.value));
+
+function isNamedAlias(node, matchesSource) {
+  if (callName(node) !== "alias" || node.arguments.length !== 2) return false;
+  const [source, alias] = node.arguments;
+  const target = memberName(alias);
+  return matchesSource(source) && target && !target.startsWith("_");
+}
+
+function isOrderedListChoiceArm(property, use, owner, localRules) {
+  const prefix = owner.value.body;
+  const choice = use.parent;
+  if (
+    !ruleName(owner).startsWith("__") ||
+    callName(prefix) !== "seq" ||
+    prefix.arguments.length !== 2 ||
+    !keywordToken(prefix.arguments[0]) ||
+    prefix.arguments[1] !== choice ||
+    callName(choice) !== "choice" ||
+    choice.arguments.length < 2 ||
+    !choice.arguments.includes(use)
+  )
+    return false;
+
+  const [marker, list, ...phrases] = property.value.body.arguments;
+  const listName = memberName(list);
+  const phrase = (node) => memberName(node) && !keywordToken(node);
+  if (
+    !isNamedAlias(optionalValue(marker), keywordToken) ||
+    !listName?.startsWith("__") ||
+    phrases.length < 2 ||
+    !phrases.every((part) => {
+      const node = optionalValue(part);
+      return phrase(node) || isNamedAlias(node, phrase);
+    })
+  )
+    return false;
+
+  const entries = property.parent.properties;
+  if (
+    new Set(entries.map(ruleName)).size !== entries.length ||
+    [property, owner].some((entry) => entry.value.async || entry.value.params.length !== 1)
+  )
+    return false;
+
+  let sequence = localRules.get(listName);
+  if (!sequence || sequence.parent.async || sequence.parent.params.length !== 1) return false;
+  if (callName(sequence) === "prec.right") {
+    const [first] = sequence.arguments;
+    const staticPrecedence =
+      first?.type === "Literal" && ["number", "string"].includes(typeof first.value);
+    if (sequence.arguments.length !== 1 && (sequence.arguments.length !== 2 || !staticPrecedence))
+      return false;
+    sequence = sequence.arguments.at(-1);
+  }
+  if (callName(sequence) !== "seq" || sequence.arguments.length !== 2) return false;
+  const [item, tail] = sequence.arguments;
+  return (
+    (memberName(item) ||
+      isNamedAlias(item, memberName) ||
+      (callName(item) === "field" &&
+        item.arguments.length === 2 &&
+        typeof item.arguments[0].value === "string" &&
+        memberName(item.arguments[1]))) &&
+    !referencedSymbols(item).includes(listName) &&
+    memberName(optionalValue(tail)) === listName
+  );
+}
 
 function isOptionalSelectorChoiceArm(context, body, use, owner, localRules) {
   const ownerName = ruleName(owner);
@@ -254,26 +324,49 @@ export const singleUseSequence = rule((context) => {
         const selectorBody = privateBody && body.arguments.length === 4;
         const listTailBody = privateBody && body.arguments.length === 2;
         const choiceArmBody = privateBody && body.arguments.length === 3;
-        if (privateBody && !selectorBody && !listTailBody && !choiceArmBody) continue;
-        if (
+        const orderedListBody = body.arguments.length >= 4;
+        const smallSequence =
           !privateBody &&
-          (body.arguments.length < 2 ||
-            body.arguments.length > 3 ||
-            !body.arguments.every(isSmallSequenceElement))
-        )
-          continue;
+          body.arguments.length >= 2 &&
+          body.arguments.length <= 3 &&
+          body.arguments.every(isSmallSequenceElement);
+        if (!smallSequence && !orderedListBody && !listTailBody && !choiceArmBody) continue;
         const uses = references.get(name) ?? [];
         if (uses.length !== 1) continue;
         const use = uses[0];
         const owner = enclosingRule(use);
         if (!owner || owner === property || owner.parent !== property.parent) continue;
-        if (privateBody) {
+        if (!smallSequence) {
           if (dynamicReference) continue;
           const localRules = new Map(
             properties
               .filter((other) => other.parent === property.parent)
               .map((other) => [ruleName(other), other.value.body]),
           );
+          if (orderedListBody && isOrderedListChoiceArm(property, use, owner, localRules)) {
+            const extraSymbols = referencedSymbols(owner.value.body).filter(
+              (symbol) => symbol !== name,
+            );
+            if (
+              !canInlinePrivateBody(
+                context,
+                property,
+                owner,
+                localRules,
+                references,
+                extraSymbols,
+              ) ||
+              usedOutsideFile(context, ruleName(owner), { wholeName: true })
+            )
+              continue;
+            report(
+              context,
+              property,
+              "single-use-sequence",
+              `${name} has one unaliased arm in the required choice in ${ruleName(owner)}. Try inlining the sequence there, keeping the optional keyword alias, recursive list, phrase order and choice order intact. Compare parser metrics and valid and recovery trees.`,
+            );
+            continue;
+          }
           const choiceHead = choiceArmBody
             ? requiredChoiceArmHead(body, use, owner, localRules)
             : null;
