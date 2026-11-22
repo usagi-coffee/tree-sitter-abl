@@ -101,6 +101,7 @@ export const inline = ($) => [
   $._kw_triggers,
   $._kw_text,
   $._kw_then,
+  $._kw_else,
   $._kw_through,
   $._kw_tooltip,
   $._kw_vertical,
