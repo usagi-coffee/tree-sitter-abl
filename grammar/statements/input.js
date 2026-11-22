@@ -9,10 +9,11 @@ export default ({ kw }) => ({
         $._kw_from,
         $.__input_from_target,
         optional(alias($._lob_dir_phrase, $.lob_dir_phrase)),
-        optional(alias(kw("BINARY"), $.binary)),
-        optional($._echo_map_unbuffered_convert_tail),
+        optional(choice($.__input_binary_tail, $._echo_map_unbuffered_convert_tail)),
       ),
     ),
+  __input_binary_tail: ($) =>
+    seq(alias(kw("BINARY"), $.binary), optional($._echo_map_unbuffered_convert_tail)),
 
   // oxlint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/body-extraction
   __input_from_target: ($) =>
