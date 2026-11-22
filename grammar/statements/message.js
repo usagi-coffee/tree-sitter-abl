@@ -8,6 +8,7 @@ export default ({ kw }) => ({
       optional(
         seq(
           optional(
+            // oxlint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
             seq(
               $._kw_color,
               field(
