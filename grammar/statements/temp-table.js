@@ -122,6 +122,7 @@ export default ({ kw }) => ({
     ),
   // oxlint-disable-next-line tree-sitter-optimize/shared-choice, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
   __temp_table_like_name: ($) => choice($._qualified_identifier, $.array_access),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __temp_table_label_list: ($) =>
     seq($.string_literal, optional(seq(",", $.__temp_table_label_list))),
   __temp_table_serialize_name_phrase: ($) =>
