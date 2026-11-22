@@ -10,10 +10,7 @@ Run `bun run lint` to find grammar shapes that are candidates for the measured
 optimizations. Match reusable Tree-sitter DSL structures and include fixtures
 with unrelated grammar names so other grammars can use the same suggestions.
 
-Try one transformation at a time and regenerate the parser. Judge each change
-by its parser actions, total states, large states, and estimated Wasm memory.
-Retain it when the gains justify the costs across those metrics. Preserve
-behavior and tree shape.
+Evaluate each candidate using the [optimization acceptance criteria](.agents/skills/rule-edit/SKILL.md#accepting-an-optimization).
 
 Oxlint's rule-specific ignore directive can silence a suggestion next to the
 reported construct. When suppressing multiple rules on the same line, list them

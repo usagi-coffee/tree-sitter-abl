@@ -26,7 +26,7 @@ __my_statement_rule: ($) => ...,
 - Prefer not using `_list` suffix for rules e.g `_format_label_list` should be `_format_labels`.
 - Do not use e.g `no_labels_option` as an alias, just use `no_labels` to keep it clean, avoid `_option` suffix.
 - The exported top-level rule should stay aligned with the statement name, e.g. `variable.js` should expose `variable_definition` and keep its internal helpers under `__variable_*`.
-- We do not reuse private rules between files but if reusing improves state counts it's allowed to convert a private rule into a shared rule and move it to `grammar.js`.
+- To reuse a private rule across files, convert it to a shared rule and move it to `grammar.js`.
 - All statement-related modifiers, phrases, tunings that are not already part of core should be locally defined as `__<statement>_<rule>` rule and aliased to `$.<rule>`.
 - Use `bun run audit:naming` to find both local prefix mismatches and cross-file usage of private `__...` rules.
 
@@ -187,8 +187,25 @@ When optimizing
 - Preserve precedence, associativity, and option ordering unless it was incorrect to begin with.
 - Preserve distinct token identity; avoid token packing.
 - Preserve existing corpus behavior.
-- Optimize one change at a time, measure it, then run focused and full tests. A parser-size improvement is invalid if parsing behavior changes.
-- Prioritize `ACTION_COUNT` reduction. Allow state-count and large-state-count increases while `WASM_MEMORY_ESTIMATE_MIB` remains below 120 and representative parsing benchmarks do not meaningfully regress. At or above 120 MiB, prioritize reducing memory before accepting further growth. Action count is a storage metric, not a direct measure of parsing speed; the estimate is not a guaranteed shared-store budget.
+- Optimize one change at a time, measure it, then run focused and full tests.
+
+## Accepting an optimization
+
+Preserve syntax, tree shape, and error recovery. Compare one change with its
+parent using the same generator. Each delta is `candidate - parent`. Use
+`ACTION_COUNT` for actions, `WASM_MEMORY_ESTIMATE_SIZE_BYTES` for Wasm bytes,
+and `STATE_COUNT` for total states. Use the net change in `LARGE_STATE_COUNT`
+to set `large_state_adjustment` to +3 action units per large state added or
+-1 per large state removed.
+
+```text
+score = (delta_actions + large_state_adjustment) / parent_actions
+      + delta_wasm_bytes / parent_wasm_bytes
+      + 0.25 * delta_states / parent_states
+```
+
+Accept only when `score < 0`. If memory grows, the resulting estimate must also
+be at most 120 MiB (125,829,120 bytes). `PARSER_C_SIZE_BYTES` has zero weight.
 
 ## Verification
 
