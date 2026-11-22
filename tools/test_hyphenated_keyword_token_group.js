@@ -28,6 +28,31 @@ const fixture = (name, code = before) => ({
   filename: join(directory, "grammar", "routes.js"),
 });
 const expected = { message: /maps 6 hyphenated full spellings.*named alias transport/ };
+const importedHelper = 'import { kw } from "./grammar/helpers/keywords.js";';
+const channels =
+  '["NORTH-ROUTE", "SOUTH-ROUTE", "WEST-ROUTE", "INNER-ZONE", "OUTER-ZONE", "DIRECT", "EMERGENCY-CIRCUIT"]';
+const mappedChannels = `choice(...CHANNELS.map((channel) => kw(channel, ${options})))`;
+const channelAlias = `alias(${mappedChannels}, $.transport)`;
+const rootGrammar = `
+${importedHelper}
+const CHANNELS = ${channels};
+export default grammar({
+  name: "routes",
+  inline: ($) => [$.shipping_channel],
+  rules: {
+    dispatch: ($) => field("route", $.shipping_channel),
+    shipping_channel: ($) => ${channelAlias},
+  },
+});`;
+const rootFixture = (name, code = rootGrammar) => ({
+  name,
+  code,
+  cwd: directory,
+  filename: join(directory, "grammar.js"),
+});
+const directExpected = {
+  message: /has 2 repeated hyphenated suffixes.*named alias transport.*measured subset/,
+};
 
 try {
   mkdirSync(join(directory, "grammar", "precedences"), { recursive: true });
@@ -41,7 +66,7 @@ try {
   );
   writeFileSync(
     join(directory, "grammar", "extern.js"),
-    "export default () => ({ use: ($) => $.__external_modes });",
+    "export default () => ({ use: ($) => $.__external_modes, reserve: ($) => token.immediate($.docked_channel) });",
   );
   new RuleTester().run(rule, hyphenatedKeywordTokenGroup, {
     valid: [
@@ -131,6 +156,133 @@ ${before}`,
       ),
       fixture("suppressed choice", before.replace(choice, `\n    ${suppression}\n    ${choice}`)),
       fixture("suppressed alias", before.replace(use, `\n    ${suppression}\n    ${use}\n  `)),
+      rootFixture("only one recurring suffix", rootGrammar.replace("OUTER-ZONE", "OUTER-BYPASS")),
+      rootFixture("only four recurring spellings", rootGrammar.replace("WEST-ROUTE", "WEST-LINE")),
+      rootFixture(
+        "recurring suffixes cover every spelling",
+        rootGrammar.replace(', "DIRECT", "EMERGENCY-CIRCUIT"', ""),
+      ),
+      rootFixture(
+        "duplicate insensitive spelling",
+        rootGrammar.replace("WEST-ROUTE", "north-route"),
+      ),
+      rootFixture("escaped pattern required", rootGrammar.replace("WEST-ROUTE", "WEST-ROUTE?")),
+      rootFixture("mutable root list", rootGrammar.replace("const CHANNELS", "let CHANNELS")),
+      rootFixture(
+        "shared root list",
+        rootGrammar.replace("export default", "channelRegistry.add(CHANNELS);\nexport default"),
+      ),
+      rootFixture(
+        "shadowed root helper",
+        rootGrammar
+          .replace("shipping_channel: ($) =>", "shipping_channel: ($, kw) =>")
+          .replace(importedHelper, ""),
+      ),
+      rootFixture(
+        "different imported helper",
+        rootGrammar.replace("./grammar/helpers/keywords.js", "./grammar/helpers/other.js"),
+      ),
+      rootFixture("different imported binding", rootGrammar.replace("{ kw }", "{ other as kw }")),
+      rootFixture(
+        "shadowed keyword inside static root IIFE",
+        rootGrammar
+          .replace("rules: {", "rules: (() => { const kw = customKeyword; return {")
+          .replace("  },", "  }; })(),"),
+      ),
+      rootFixture(
+        "shadowed root grammar",
+        rootGrammar.replace("export default", "const grammar = asObject;\nexport default"),
+      ),
+      rootFixture(
+        "shadowed direct alias",
+        rootGrammar.replace("export default", "const alias = rename;\nexport default"),
+      ),
+      rootFixture(
+        "shadowed mapped choice",
+        rootGrammar.replace("export default", "const choice = choose;\nexport default"),
+      ),
+      rootFixture(
+        "direct mapped abbreviations",
+        rootGrammar.replace(options, '{ precedence: "preferred", alias: false, offset: 4 }'),
+      ),
+      rootFixture(
+        "direct raw keyword priority must be static",
+        rootGrammar.replace('"preferred"', "getPriority(channel)"),
+      ),
+      rootFixture("anonymous direct alias", rootGrammar.replace("$.transport", '"transport"')),
+      rootFixture("hidden direct alias", rootGrammar.replace("$.transport", "$._transport")),
+      rootFixture("self direct alias", rootGrammar.replace("$.transport", "$.shipping_channel")),
+      rootFixture(
+        "field around a direct alias",
+        rootGrammar.replace(channelAlias, `field("route", ${channelAlias})`),
+      ),
+      rootFixture(
+        "field inside a direct alias",
+        rootGrammar.replace(mappedChannels, `field("route", ${mappedChannels})`),
+      ),
+      rootFixture(
+        "direct lexical wrapper",
+        rootGrammar.replace(channelAlias, `token.immediate(${channelAlias})`),
+      ),
+      rootFixture(
+        "lexically wrapped reference",
+        rootGrammar.replace(
+          'field("route", $.shipping_channel)',
+          "token(choice($.shipping_channel))",
+        ),
+      ),
+      rootFixture(
+        "second alias around caller",
+        rootGrammar.replace(
+          'field("route", $.shipping_channel)',
+          "alias($.shipping_channel, $.route)",
+        ),
+      ),
+      rootFixture(
+        "unknown caller wrapper",
+        rootGrammar.replace('field("route", $.shipping_channel)', "custom($.shipping_channel)"),
+      ),
+      rootFixture(
+        "lexically wrapped reference in another rule file",
+        rootGrammar.replaceAll("shipping_channel", "docked_channel"),
+      ),
+      rootFixture(
+        "used as a word token",
+        rootGrammar.replace(
+          "inline: ($) => [$.shipping_channel]",
+          "word: ($) => $.shipping_channel",
+        ),
+      ),
+      rootFixture(
+        "used in conflicts",
+        rootGrammar.replace(
+          "inline: ($) => [$.shipping_channel]",
+          "conflicts: ($) => [[$.shipping_channel]]",
+        ),
+      ),
+      rootFixture(
+        "direct mapping has extra alternatives",
+        rootGrammar.replace("choice(...CHANNELS", "choice($.other, ...CHANNELS"),
+      ),
+      rootFixture(
+        "duplicate owner",
+        rootGrammar.replace(
+          "shipping_channel: ($)",
+          'shipping_channel: ($) => "different",\n    shipping_channel: ($)',
+        ),
+      ),
+      rootFixture(
+        "suppressed direct owner",
+        rootGrammar.replace("shipping_channel: ($)", `${suppression}\n    shipping_channel: ($)`),
+      ),
+      rootFixture(
+        "suppressed mapped choice beneath the alias",
+        rootGrammar.replace(
+          channelAlias,
+          `alias(\n      ${suppression}\n      ${mappedChannels},\n      $.transport\n    )`,
+        ),
+      ),
+      fixture("same direct expression outside the root grammar", rootGrammar),
     ],
     invalid: [
       { ...fixture("static mixed family used under a named alias"), errors: [expected] },
@@ -148,6 +300,24 @@ ${before}`,
             ),
         ),
         errors: [expected],
+      },
+      {
+        ...rootFixture("named root alias with a retained inline entry and field use"),
+        errors: [directExpected],
+      },
+      {
+        ...rootFixture(
+          "renamed root rules within an IIFE",
+          rootGrammar
+            .replaceAll("CHANNELS", "LINES")
+            .replaceAll("shipping_channel", "corridor")
+            .replaceAll("ROUTE", "LINE")
+            .replaceAll("ZONE", "DISTRICT")
+            .replace("rules: {", "rules: (() => { return {")
+            .replace("  },", "  }; })(),")
+            .replace(options, '{ alias: false, precedence: "reserved" }'),
+        ),
+        errors: [directExpected],
       },
     ],
   });
