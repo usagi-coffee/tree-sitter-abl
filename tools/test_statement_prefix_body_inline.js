@@ -32,6 +32,34 @@ const message =
   /Try inlining __\w+_statement_body into \w+_statement before its terminator.*prefix and body rules, option order, and precedence.*parser metrics, parsing speed, and complete valid and recovery trees/;
 const warn = (description, code) => ({ ...testCase(description, code), errors: [{ message }] });
 
+const armUse = "$.__rating_detail";
+const siblingUse = "$.__rating_summary";
+const bare = "$._line_end";
+const close = "$._modified_end";
+const closeDefinition = `_modified_end: ($) => seq(optional($.__quiet), ${bare}),`;
+const armSequence = `seq(choice($.score, seq($.topic, optional($.range))), ${close})`;
+const siblingSequence = `seq(kw("SUMMARY"), field("topic", $.topic), ${close})`;
+const alternatives = `choice(
+      ${siblingUse},
+      ${armUse},
+      ${bare},
+    )`;
+const command = `prec.left("rating_order", seq(kw("RATE", { offset: 3 }), ${alternatives}))`;
+const choiceFixture = `export default ({ kw }) => ({
+  rating_command: ($) => ${command},
+  __rating_detail: ($) =>
+    ${armSequence},
+  __rating_summary: ($) => ${siblingSequence},
+  ${closeDefinition}
+});`;
+const choiceMessage =
+  /Try adding __rating_detail to grammar\.inline for its direct choice arm in rating_command.*shared closing rule, bare terminator, alternative order, and owner precedence/;
+const choiceTest = (name, code = choiceFixture) => testCase(name, code);
+const choiceWarn = (description, code) => ({
+  ...choiceTest(description, code),
+  errors: [{ message: choiceMessage }],
+});
+
 try {
   tester.run(name, statementPrefixBodyInline, {
     valid: [
@@ -133,6 +161,120 @@ try {
     ],
   });
 
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [
+      ...[
+        `alias(${armUse}, $.detail)`,
+        `field("detail", ${armUse})`,
+        `optional(${armUse})`,
+        `seq(${armUse}, $.flag)`,
+        `token(${armUse})`,
+        '$["__rating_detail"]',
+        armSequence,
+      ].map((part) => choiceTest(`choice arm is ${part}`, choiceFixture.replace(armUse, part))),
+      choiceTest(
+        "wrapped choice",
+        choiceFixture.replace(alternatives, `optional(${alternatives})`),
+      ),
+      choiceTest(
+        "dynamic owner precedence",
+        choiceFixture.replace('prec.left("rating_order"', "prec.dynamic(1"),
+      ),
+      choiceTest(
+        "lexical token inside moved sequence",
+        choiceFixture.replace("$.score", 'token("SCORE")'),
+      ),
+      choiceTest(
+        "different sibling close",
+        choiceFixture.replace(siblingSequence, siblingSequence.replace(close, bare)),
+      ),
+      choiceTest(
+        "optional sibling close",
+        choiceFixture.replace(
+          siblingSequence,
+          siblingSequence.replace(close, `optional(${close})`),
+        ),
+      ),
+      choiceTest("missing sibling sequence", choiceFixture.replace(siblingUse, "$.summary")),
+      choiceTest("wrong bare close", choiceFixture.replace(bare, "$._other_end")),
+      choiceTest(
+        "extra owner arm",
+        choiceFixture.replace(
+          alternatives,
+          alternatives.replace(siblingUse, `${siblingUse}, $.other`),
+        ),
+      ),
+      choiceTest(
+        "both sequence arms have an inner choice",
+        choiceFixture.replace(siblingSequence, armSequence),
+      ),
+      choiceTest(
+        "required closing modifier",
+        choiceFixture.replace("optional($.__quiet)", "$.__quiet"),
+      ),
+      choiceTest(
+        "repeated closing symbol instead of a modifier",
+        choiceFixture.replace("$.__quiet", bare),
+      ),
+      choiceTest("open closing rule", choiceFixture.replace(`, ${bare}),`, "),")),
+      choiceTest("extra choice use", choiceFixture.replace("$.score", armUse)),
+      choiceTest(
+        "indirect recursion through owner",
+        choiceFixture.replace("$.score", "$.rating_command"),
+      ),
+      choiceTest("dynamic use in file", `${choiceFixture}\nconst sample = ($) => $[name];`),
+      choiceTest(
+        "rule object passed in file",
+        `${choiceFixture}\nconst sample = ($) => getRules($);`,
+      ),
+      choiceTest(
+        "second computed use",
+        `${choiceFixture}\nconst sample = ($) => $["__rating_detail"];`,
+      ),
+      choiceTest(
+        "duplicate local definition",
+        choiceFixture.replace(
+          "__rating_detail:",
+          "__rating_detail: ($) => $.other, __rating_detail:",
+        ),
+      ),
+      choiceTest(
+        "locally referenced owner metadata",
+        choiceFixture
+          .replace(
+            "export default ({ kw }) => ({",
+            "export default grammar({ conflicts: ($) => [[$.rating_command]], rules: {",
+          )
+          .replace("});", "} });"),
+      ),
+      ...["rating_command:", "__rating_detail:", armSequence, armUse].map((part) =>
+        choiceTest(
+          `choice suppression at ${part}`,
+          choiceFixture.replace(
+            part,
+            `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`,
+          ),
+        ),
+      ),
+    ],
+    invalid: [
+      choiceWarn("single choice arm inside statically wrapped command"),
+      choiceWarn(
+        "different choice order and inline sibling sequence",
+        choiceFixture.replace(
+          command,
+          `seq(kw("RATE"), choice(${bare}, ${armUse}, ${siblingSequence}))`,
+        ),
+      ),
+      choiceWarn(
+        "keyword helper and multiple optional closing modifiers",
+        choiceFixture
+          .replace('kw("RATE", { offset: 3 })', "$._kw_rate")
+          .replace("optional($.__quiet)", "optional($.__quiet), optional($.__silent)"),
+      ),
+    ],
+  });
+
   const grammar = join(directory, "grammar");
   mkdirSync(join(grammar, "precedences"), { recursive: true });
   const root = join(directory, "grammar.js");
@@ -152,6 +294,50 @@ try {
   writeFileSync(join(grammar, "other.js"), `export default () => ({ extra: ($) => ${use} });`);
   tester.run(name, statementPrefixBodyInline, {
     valid: [testCase("cross-file wrapper use")],
+    invalid: [],
+  });
+
+  const choiceWithRootClose = choiceFixture.replace(closeDefinition, "");
+  const rootRules = (options = "", closeRule = closeDefinition) =>
+    `export default grammar({
+      ${options}
+      rules: (() => { return { ${closeRule} }; })(),
+    });`;
+  writeFileSync(root, rootRules());
+  writeFileSync(precedence, `export default ($) => [[${siblingUse}, $.other]];`);
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [],
+    invalid: [
+      choiceWarn(
+        "root defines the shared close, and precedence owns the sibling",
+        choiceWithRootClose,
+      ),
+    ],
+  });
+  writeFileSync(root, rootRules(`inline: ($) => [${armUse}],`));
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [choiceTest("root inline metadata blocks the arm", choiceWithRootClose)],
+    invalid: [],
+  });
+  writeFileSync(root, rootRules("conflicts: ($) => [[$.rating_command]],"));
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [choiceTest("root conflicts block the owner", choiceWithRootClose)],
+    invalid: [],
+  });
+  writeFileSync(root, rootRules("", closeDefinition.replace("optional($.__quiet)", "$.__quiet")));
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [choiceTest("root closing modifier is required", choiceWithRootClose)],
+    invalid: [],
+  });
+  writeFileSync(root, rootRules("", `${closeDefinition} ${closeDefinition}`));
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [choiceTest("duplicate root close", choiceWithRootClose)],
+    invalid: [],
+  });
+  writeFileSync(root, rootRules());
+  writeFileSync(precedence, `export default ($) => [[${armUse}, $.other]];`);
+  tester.run(name, statementPrefixBodyInline, {
+    valid: [choiceTest("project precedence blocks the target arm", choiceWithRootClose)],
     invalid: [],
   });
 } finally {
