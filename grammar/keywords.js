@@ -237,6 +237,7 @@ export default ({ kw }) => ({
   _kw_to: ($) => kw("TO"),
   // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_in: ($) => kw("IN"),
+  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_define: ($) => kw("DEFINE", { offset: 3 }),
   _kw_end: ($) => kw("END"),
   _kw_by: ($) => kw("BY"),
