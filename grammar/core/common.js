@@ -484,6 +484,7 @@ export default ({ kw }) => ({
     ),
   // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
   __dataset_for_phrase: ($) => seq($._kw_for, $.__dataset_for_table_head),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __dataset_for_table_head: ($) =>
     seq(field("table", $.identifier), optional(seq(",", $.__dataset_for_table_head))),
 
