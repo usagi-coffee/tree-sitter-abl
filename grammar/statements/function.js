@@ -77,6 +77,7 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/closing-delimiter-hoist
   __function_definition_parameters: ($) =>
     seq("(", optional($.__function_definition_parameter_head), ")"),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __function_definition_parameter_head: ($) =>
     seq(
       alias($.__function_definition_parameter, $.parameter),
