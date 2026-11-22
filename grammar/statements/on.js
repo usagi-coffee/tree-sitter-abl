@@ -1,33 +1,21 @@
-const ON_WIDGET_EVENTS = [
+import { keywordToken } from "../helpers/keywords.js";
+
+const ON_HYPHENATED_WIDGET_EVENTS = [
   "AFTER-FILL",
   "AFTER-ROW-FILL",
   "ANY-KEY",
   "ANY-PRINTABLE",
   "BACK-TAB",
-  "BACKSPACE",
   "BEFORE-FILL",
   "BEFORE-ROW-FILL",
-  "BELL",
-  "CHOOSE",
-  "CLEAR",
-  "CLOSE",
-  "CONNECT",
   "CURSOR-DOWN",
   "CURSOR-LEFT",
   "CURSOR-RIGHT",
   "CURSOR-UP",
   "DEFAULT-ACTION",
   "DELETE-CHARACTER",
-  "DOWN",
   "END-ERROR",
-  "ENDKEY",
-  "ENTRY",
-  "ERROR",
   "FIND-FAILED",
-  "GO",
-  "HELP",
-  "LEAVE",
-  "LEFT",
   "LEFT-MOUSE-CLICK",
   "LEFT-MOUSE-DBLCLICK",
   "LEFT-MOUSE-DOWN",
@@ -57,9 +45,6 @@ const ON_WIDGET_EVENTS = [
   "PREV-FRAME",
   "PROCEDURE-COMPLETE",
   "READ-RESPONSE",
-  "RECALL",
-  "RETURN",
-  "RIGHT",
   "RIGHT-MOUSE-CLICK",
   "RIGHT-MOUSE-DBLCLICK",
   "RIGHT-MOUSE-DOWN",
@@ -67,6 +52,28 @@ const ON_WIDGET_EVENTS = [
   "ROW-CREATE",
   "ROW-DELETE",
   "ROW-UPDATE",
+  "VALUE-CHANGED",
+  "WINDOW-CLOSE",
+];
+
+const ON_INDIVIDUAL_WIDGET_EVENTS = [
+  "BACKSPACE",
+  "BELL",
+  "CHOOSE",
+  "CLEAR",
+  "CLOSE",
+  "CONNECT",
+  "DOWN",
+  "ENDKEY",
+  "ENTRY",
+  "ERROR",
+  "GO",
+  "HELP",
+  "LEAVE",
+  "LEFT",
+  "RECALL",
+  "RETURN",
+  "RIGHT",
   "SELECT",
   "SYNCHRONIZE",
   "TAB",
@@ -81,9 +88,9 @@ const ON_WIDGET_EVENTS = [
   "U9",
   "U10",
   "UP",
-  "VALUE-CHANGED",
-  "WINDOW-CLOSE",
 ];
+
+const onHyphenatedWidgetEvent = new RegExp(ON_HYPHENATED_WIDGET_EVENTS.join("|"), "i");
 
 export default ({ kw }) => ({
   on_statement: ($) =>
@@ -231,7 +238,12 @@ export default ({ kw }) => ({
     ),
   __on_web_notify_event: ($) => token(/["']WEB-NOTIFY["']/i),
   __on_ui_event_name: ($) =>
-    choice(...ON_WIDGET_EVENTS.map((word) => kw(word, { precedence: "keyword", alias: false }))),
+    choice(
+      keywordToken(onHyphenatedWidgetEvent, "keyword"),
+      ...ON_INDIVIDUAL_WIDGET_EVENTS.map((word) =>
+        kw(word, { precedence: "keyword", alias: false }),
+      ),
+    ),
   // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
   __on_ui_event: ($) => choice($.__on_key_label, alias(token(choice("+", "-")), $.identifier)),
   __on_ui_events: ($) => seq(field("event", $.__on_ui_event), optional(seq(",", $.__on_ui_events))),
