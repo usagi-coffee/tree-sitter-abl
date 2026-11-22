@@ -252,6 +252,7 @@ export default grammar({
     $._unquoted_name_initial,
     $._routine_name_initial,
     $._dos_unix_command,
+    $.__buffer_body,
     $.__buffer_compare_compares,
     $.__call_argument,
     $.__system_help_position,
