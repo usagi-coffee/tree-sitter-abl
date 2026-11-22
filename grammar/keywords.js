@@ -57,6 +57,7 @@ export const inline = ($) => [
   $._kw_column,
   $._kw_column_of,
   $._kw_keys,
+  $._kw_color,
   $._kw_convert,
   $._kw_collate,
   $._kw_dcolor,
