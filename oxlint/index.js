@@ -171,6 +171,7 @@ import { sharedRecursion } from "./rules/shared-recursion.js";
 import { sharedRepetition } from "./rules/shared-repetition.js";
 import { singleUseSequence } from "./rules/single-use-sequence.js";
 import { singleUseOptionBodyInline } from "./rules/single-use-option-body-inline.js";
+import { scopedDeclarationBodyInline } from "./rules/scoped-declaration-body-inline.js";
 import { singleUseKeywordSequence } from "./rules/single-use-keyword-sequence.js";
 import { singleUsePrecedence } from "./rules/single-use-precedence.js";
 import { forwardingRule } from "./rules/forwarding-rule.js";
@@ -254,6 +255,7 @@ export {
   optionalSelectorBodyInline,
   singleUseSequence,
   singleUseOptionBodyInline,
+  scopedDeclarationBodyInline,
   singleUseAliasSequence,
   singleUseChoiceSequence,
   singleUseFieldChoiceSequence,
@@ -538,6 +540,7 @@ export default {
     "shared-repetition": sharedRepetition,
     "single-use-sequence": singleUseSequence,
     "single-use-option-body-inline": singleUseOptionBodyInline,
+    "scoped-declaration-body-inline": scopedDeclarationBodyInline,
     "single-use-keyword-sequence": singleUseKeywordSequence,
     "single-use-precedence": singleUsePrecedence,
     "forwarding-rule": forwardingRule,

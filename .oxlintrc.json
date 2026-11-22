@@ -194,6 +194,7 @@
         "tree-sitter-optimize/shared-repetition": "warn",
         "tree-sitter-optimize/single-use-sequence": "warn",
         "tree-sitter-optimize/single-use-option-body-inline": "warn",
+        "tree-sitter-optimize/scoped-declaration-body-inline": "warn",
         "tree-sitter-optimize/single-use-keyword-sequence": "warn",
         "tree-sitter-optimize/single-use-precedence": "warn",
         "tree-sitter-optimize/sequence-subset": "warn",
