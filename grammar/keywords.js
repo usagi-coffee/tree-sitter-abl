@@ -256,6 +256,7 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_dataset: ($) => kw("DATASET"),
   _kw_on: ($) => kw("ON"),
+  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_at: ($) => kw("AT"),
   _kw_using: ($) => kw("USING"),
   _kw_help: ($) => kw("HELP"),
