@@ -256,6 +256,7 @@ export default grammar({
     $.__system_help_position,
     $.__include_file_target,
     $.__include_arguments,
+    $.__for_block_body,
     $.__for_by_phrase,
     $._find_record_option,
     $._method_modifier_no_abstract,
