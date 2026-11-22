@@ -225,6 +225,7 @@ export const inline = ($) => [
   $._kw_for,
   $._kw_catch_as,
   $._kw_with,
+  $._kw_using,
 ];
 
 export default ({ kw }) => ({
