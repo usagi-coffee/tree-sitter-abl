@@ -44,6 +44,36 @@ const warning = (name, source = code) => ({
 const test = (valid, invalid = []) =>
   new RuleTester().run(id, scopedDeclarationBodyInline, { valid, invalid });
 
+const marker = 'optional(field("mode", kw("EXPRESS")))';
+const target = 'field("destination", $._destination)';
+const flag = 'alias(kw("COVERED"), $.covered)';
+const clause = 'seq($._length_marker, field("length", $.number_token))';
+const linkedCode = `export default ({ kw }) => ({
+  route: ($) => prec.right(seq($.__opening, $._cutoff)),
+  __opening: ($) => seq($._header, kw("ROUTE"), $.__path),
+  __path: ($) => seq(${field}, $._toward, ${marker}, ${target}, repeat(choice(${flag}, ${clause}))),
+  word_token: ($) => token(/[a-z]+/),
+  number_token: ($) => /[0-9]+/,
+});`;
+const linkedRoot = (metadata = "") =>
+  rootCode(metadata).replace(
+    "_cutoff:",
+    `_toward: ($) => kw("TOWARD"),
+      _destination: ($) => choice($.word_token, alias($._terminal, $.word_token)),
+      _terminal: ($) => "TERMINAL",
+      _length_marker: ($) => kw("LENGTH", { offset: 3 }),
+      _cutoff:`,
+  );
+const modifiedLink = (name, before, after) => fixture(name, linkedCode.replace(before, after));
+const linkedWarning = (name, source = linkedCode) => ({
+  ...fixture(name, source),
+  errors: [
+    {
+      message: /__path supplies a linked target and repeated options to __opening.*grammar\.inline/,
+    },
+  ],
+});
+
 try {
   mkdirSync(join(cwd, "grammar"));
   writeFileSync(root, rootCode());
@@ -123,6 +153,84 @@ try {
   ]) {
     writeFileSync(outside, `export default () => ({ other: ($) => ${extra} });`);
     test([fixture(name)]);
+  }
+  rmSync(outside);
+
+  writeFileSync(root, linkedRoot());
+  test(
+    [
+      modifiedLink("linked body suppression", "__path:", `${directive}\n  __path:`),
+      modifiedLink("linked owner suppression", "route:", `${directive}\n  route:`),
+      modifiedLink("linked prefix suppression", "__opening:", `${directive}\n  __opening:`),
+      modifiedLink(
+        "plain owner for repeated options",
+        "prec.right(seq($.__opening, $._cutoff))",
+        "seq($.__opening, $._cutoff)",
+      ),
+      modifiedLink("different precedence wrapper", "prec.right", "prec.left"),
+      modifiedLink("aliased linked prefix", "$.__opening", "alias($.__opening, $.heading)"),
+      modifiedLink("fielded linked body", "$.__path", 'field("route", $.__path)'),
+      modifiedLink("aliased linked body", "$.__path", "alias($.__path, $.visible_path)"),
+      modifiedLink("literal connector", "$._toward", 'kw("TOWARD")'),
+      modifiedLink("lexical connector use", "$._toward", "token($._toward)"),
+      modifiedLink("dynamic marker", 'kw("EXPRESS")', 'kw("EXPRESS", { offset: unknown })'),
+      modifiedLink("lexical marker", 'kw("EXPRESS")', 'token("EXPRESS")'),
+      modifiedLink("required marker", marker, 'field("mode", kw("EXPRESS"))'),
+      modifiedLink("missing marker field", marker, 'optional(kw("EXPRESS"))'),
+      modifiedLink("optional target", target, `optional(${target})`),
+      modifiedLink(
+        "unsupported inline target value",
+        "$._destination",
+        "choice($.word_token, $.number_token)",
+      ),
+      modifiedLink("unresolved option value", "$.number_token", "$.unknown_token"),
+      modifiedLink("lexical option keyword", "$._length_marker", 'token("LENGTH")'),
+      modifiedLink("nullable option arm", flag, `optional(${flag})`),
+      modifiedLink(
+        "compound named alias arm",
+        flag,
+        `alias(seq(kw("COVERED"), $.word_token), $.covered)`,
+      ),
+      modifiedLink("missing option field", clause, "seq($._length_marker, $.number_token)"),
+      modifiedLink("one or more options", "repeat(choice", "repeat1(choice"),
+    ],
+    [
+      linkedWarning("right-associated scoped route with repeated options"),
+      linkedWarning("lexical target field", linkedCode.replace("$._destination", "$.word_token")),
+      linkedWarning(
+        "unrelated marker suppression",
+        linkedCode.replace(
+          marker,
+          `\n    // oxlint-disable-next-line rule-to-test/inline-keyword-owner\n    ${marker}`,
+        ),
+      ),
+    ],
+  );
+
+  for (const [name, source] of [
+    ["preexisting linked body inline", linkedRoot("inline: ($) => [$.__path],")],
+    ["precedence on linked owner", linkedRoot("precedences: ($) => [[$.route]],")],
+    ["dynamic connector", linkedRoot().replace('kw("TOWARD")', 'kw("TOWARD", { offset: offset })')],
+    ["token-wrapped connector", linkedRoot().replace('kw("TOWARD")', 'token("TOWARD")')],
+    [
+      "token-wrapped target",
+      linkedRoot().replace(/choice\(\$\.word_token, alias\(.+\)\)/, 'token("TARGET")'),
+    ],
+    ["external option keyword", linkedRoot("externals: ($) => [$._length_marker],")],
+  ]) {
+    writeFileSync(root, source);
+    test([fixture(name, linkedCode)]);
+  }
+
+  writeFileSync(root, linkedRoot());
+  for (const [name, use] of [
+    ["linked body outside retained prefix", "$.__path"],
+    ["linked owner under a named alias", "alias($.route, $.track)"],
+    ["linked owner under a field", 'field("route", $.route)'],
+    ["linked owner under an immediate token", "token.immediate($.route)"],
+  ]) {
+    writeFileSync(outside, `export default () => ({ other: ($) => ${use} });`);
+    test([fixture(name, linkedCode)]);
   }
 } finally {
   rmSync(cwd, { recursive: true, force: true });

@@ -24,6 +24,12 @@ const closer = new Set([";", "."]);
 const isCall = (node, name, arity) =>
   callName(node) === name && !node.optional && node.arguments.length === arity;
 const bare = (node) => (node?.optional ? null : memberName(node));
+const shared = (name) => name?.startsWith("_") && !name.startsWith("__");
+const visible = (name) => name && !name.startsWith("_");
+const staticKeyword = (node) =>
+  !node?.optional &&
+  ((typeof node?.value === "string" && word.test(node.value)) ||
+    (isStaticKeywordCall(node) && word.test(node.arguments[0].value)));
 const suppressed = (context, node) =>
   isRuleDisabled(context, node) ||
   (node.type === "CallExpression" && node.arguments.some((part) => suppressed(context, part)));
@@ -59,12 +65,22 @@ function keywordRule(definition) {
     last === first + 1 &&
     /^(["']).+\1$/.test(token) &&
     word.test(token.slice(1, -1)) &&
-    (!args ||
-      args.length === 1 ||
-      (args.length === 2 &&
-        source.ends[args[1][0]] === args[1][1] - 1 &&
-        source.code[args[1][0]] === "{"))
+    (!args || args.length === 1 || (args.length === 2 && staticKeywordOptions(source, args[1])))
   );
+}
+
+function staticKeywordOptions({ code, ends }, [start, end]) {
+  if (code[start] !== "{" || ends[start] !== end - 1) return false;
+  for (let key = start + 1; key < end - 1; key += 4) {
+    if (
+      !/^[$A-Z_a-z][$\w]*$/.test(code[key]) ||
+      code[key + 1] !== ":" ||
+      !/^(?:(["']).*\1|[0-9]+)$/.test(code[key + 2]) ||
+      ![",", "}"].includes(code[key + 3])
+    )
+      return false;
+  }
+  return true;
 }
 
 function isScopeOpener(definition, definitions) {
@@ -131,8 +147,100 @@ function isOptionSequence(definition) {
   );
 }
 
+function fieldName(node) {
+  if (!isCall(node, "field", 2)) return null;
+  const [label] = node.arguments;
+  return typeof label.value === "string" && label.value ? label.value : null;
+}
+
+function requiredSymbolField(node) {
+  return fieldName(node) ? bare(node.arguments[1]) : null;
+}
+
+function optionalTailBody(body) {
+  if (!isCall(body, "seq", 2)) return null;
+  const [field, tail] = body.arguments;
+  const value = requiredSymbolField(field);
+  const options = isCall(tail, "optional", 1) ? bare(tail.arguments[0]) : null;
+  return visible(value) && options?.startsWith("_") ? { value, options } : null;
+}
+
+function repeatedOptionsBody(body) {
+  if (!isCall(body, "seq", 5)) return null;
+  const [name, link, marker, target, tail] = body.arguments;
+  const value = requiredSymbolField(name);
+  const connector = bare(link);
+  const targetValue = requiredSymbolField(target);
+  const markerField = isCall(marker, "optional", 1) ? marker.arguments[0] : null;
+  if (
+    !visible(value) ||
+    !shared(connector) ||
+    !(shared(targetValue) || visible(targetValue)) ||
+    !fieldName(markerField) ||
+    !staticKeyword(markerField.arguments[1]) ||
+    !isCall(tail, "repeat", 1)
+  )
+    return null;
+
+  const [choice] = tail.arguments;
+  if (callName(choice) !== "choice" || choice.optional || choice.arguments.length < 2) return null;
+  const fields = new Set([name, markerField, target].map(fieldName));
+  if (fields.size !== 3) return null;
+
+  const optionKeywords = [];
+  const optionValues = [];
+  for (const option of choice.arguments) {
+    if (isCall(option, "alias", 2)) {
+      if (!staticKeyword(option.arguments[0]) || !visible(bare(option.arguments[1]))) return null;
+      continue;
+    }
+    if (!isCall(option, "seq", 2)) return null;
+    const [keyword, field] = option.arguments;
+    const keywordName = bare(keyword);
+    const optionValue = requiredSymbolField(field);
+    if (
+      !(shared(keywordName) || staticKeyword(keyword)) ||
+      !(shared(optionValue) || visible(optionValue)) ||
+      fields.has(fieldName(field))
+    )
+      return null;
+    if (keywordName) optionKeywords.push(keywordName);
+    optionValues.push(optionValue);
+  }
+  return optionValues.length
+    ? { value, connector, targetValue, optionKeywords, optionValues }
+    : null;
+}
+
+function isTargetCategory(name, definitions, unretained, externals) {
+  if (unretained.has(name)) return false;
+  const definition = definitions.get(name);
+  if (visible(name)) return isNonemptyFieldValue(definition);
+  if (!definition) return false;
+  const { source, start, end } = definition;
+  const parts = sourceCall(source, start, end, "choice");
+  return (
+    parts?.length >= 2 &&
+    parts.every((part) => {
+      const symbol = sourceSymbol(source, part);
+      if (symbol) return visible(symbol) && !unretained.has(symbol) && definitions.get(symbol);
+      const alias = sourceCall(source, ...part, "alias");
+      if (alias?.length !== 2) return false;
+      const keyword = sourceSymbol(source, alias[0]);
+      return (
+        shared(keyword) &&
+        !externals.has(keyword) &&
+        keywordRule(definitions.get(keyword)) &&
+        visible(sourceSymbol(source, alias[1]))
+      );
+    })
+  );
+}
+
 function candidate(context, owner, local) {
-  const outer = owner.value.body;
+  const wrapper = owner.value.body;
+  const right = isCall(wrapper, "prec.right", 1);
+  const outer = right ? wrapper.arguments[0] : wrapper;
   if (ruleName(owner).startsWith("_") || !isCall(outer, "seq", 2)) return null;
   const [prefixUse, end] = outer.arguments;
   const prefix = bare(prefixUse);
@@ -145,29 +253,13 @@ function candidate(context, owner, local) {
   const name = bare(use);
   const bodyRule = local.get(name);
   const body = bodyRule?.value.body;
+  const parts = right ? repeatedOptionsBody(body) : optionalTailBody(body);
   if (
-    !scopeName?.startsWith("_") ||
-    scopeName.startsWith("__") ||
-    !(
-      keywordName ||
-      isStaticKeywordCall(keyword) ||
-      (typeof keyword.value === "string" && word.test(keyword.value))
-    ) ||
+    !shared(scopeName) ||
+    !(keywordName || staticKeyword(keyword)) ||
     keyword.optional ||
     !name?.startsWith("__") ||
-    !isCall(body, "seq", 2)
-  )
-    return null;
-
-  const [field, tail] = body.arguments;
-  const value = isCall(field, "field", 2) && bare(field.arguments[1]);
-  const options = isCall(tail, "optional", 1) ? bare(tail.arguments[0]) : null;
-  if (
-    !value ||
-    value.startsWith("_") ||
-    typeof field.arguments[0].value !== "string" ||
-    !field.arguments[0].value ||
-    !options?.startsWith("_") ||
+    !parts ||
     !(bare(end)?.startsWith("_") || closer.has(end.value)) ||
     [owner, prefixRule, bodyRule].some(
       (property) =>
@@ -187,9 +279,8 @@ function candidate(context, owner, local) {
     name,
     scopeName,
     keywordName,
-    value,
-    options,
     end,
+    ...parts,
   };
 }
 
@@ -234,10 +325,9 @@ export const scopedDeclarationBodyInline = rule(
     if (!project) return;
 
     const { definitions, references } = project;
-    const unretained = new Set([
-      ...keywordInlineSymbols(context),
-      ...rootMetadataSymbols(context, ["externals"]),
-    ]);
+    const inline = keywordInlineSymbols(context);
+    const externals = rootMetadataSymbols(context, ["externals"]);
+    const unretained = new Set([...inline, ...externals]);
     const restricted = new Set([
       ...unretained,
       ...rootMetadataSymbols(context, ["conflicts", "supertypes", "extras", "word", "reserved"]),
@@ -252,6 +342,10 @@ export const scopedDeclarationBodyInline = rule(
       keywordName,
       value,
       options,
+      connector,
+      targetValue,
+      optionKeywords,
+      optionValues,
       end,
     } of candidates) {
       if (
@@ -265,18 +359,37 @@ export const scopedDeclarationBodyInline = rule(
         !isScopeOpener(definitions.get(scopeName), definitions) ||
         (keywordName && !keywordRule(definitions.get(keywordName))) ||
         (bare(end) && !isTerminator(definitions.get(bare(end)))) ||
-        !isNonemptyFieldValue(definitions.get(value)) ||
-        !isOptionSequence(definitions.get(options))
+        !isNonemptyFieldValue(definitions.get(value))
       )
         continue;
 
+      if (connector) {
+        if (
+          [connector, ...optionKeywords].some(
+            (symbol) => externals.has(symbol) || !keywordRule(definitions.get(symbol)),
+          ) ||
+          !isTargetCategory(targetValue, definitions, unretained, externals) ||
+          optionValues.some(
+            (symbol) =>
+              inline.has(symbol) ||
+              !(definitions.get(symbol) || (visible(symbol) && externals.has(symbol))),
+          )
+        )
+          continue;
+      } else if (!isOptionSequence(definitions.get(options))) {
+        continue;
+      }
+
+      const shape = connector
+        ? "a linked target and repeated options"
+        : "a required field and optional tail";
       report(
         context,
         bodyRule,
         id,
-        `${name} supplies a required field and optional tail to ${prefix}. Try adding ${name} to grammar.inline while preserving the scope opener, declaration keyword, prefix, and terminator. Compare parser metrics and complete valid and recovery trees.`,
+        `${name} supplies ${shape} to ${prefix}. Try adding ${name} to grammar.inline while preserving the scope opener, declaration keyword, prefix, and terminator. Compare parser metrics and complete valid and recovery trees.`,
       );
     }
   }),
-  "Suggest inlining a hidden field and optional tail within a retained scoped declaration",
+  "Suggest inlining a hidden body within a retained scoped declaration",
 );
