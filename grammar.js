@@ -262,6 +262,7 @@ export default grammar({
     $._find_record_option,
     $._method_modifier_no_abstract,
     $._method_definition_signature,
+    $._closed_body,
     $.__define_preprocessor_body,
     $.__var_storage_modifier,
     $.__display_window_frame_phrases,
