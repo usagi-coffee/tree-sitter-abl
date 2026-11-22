@@ -12,7 +12,7 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
   __event_signature_parameters: ($) => seq("(", optional($.__event_parameter_list), ")"),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
   __event_parameter_list: ($) =>
     seq($.__event_parameter, optional(seq(",", $.__event_parameter_list))),
 
