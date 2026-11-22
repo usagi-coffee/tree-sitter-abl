@@ -233,6 +233,7 @@ export const inline = ($) => [
 
 export default ({ kw }) => ({
   _kw_for: ($) => kw("FOR"),
+  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_to: ($) => kw("TO"),
   // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_in: ($) => kw("IN"),
