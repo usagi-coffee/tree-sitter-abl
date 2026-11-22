@@ -3,6 +3,7 @@ export default ({ kw }) => ({
 
   __var_prefix: ($) =>
     seq(kw("VAR"), optional($.__var_modifier), $._var_type, $.__var_variable_suffix),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __var_variable_suffix: ($) =>
     seq(alias($.__var_variable, $.variable), optional(seq(",", $.__var_variable_suffix))),
 
