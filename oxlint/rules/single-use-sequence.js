@@ -1,6 +1,8 @@
+import { relative, resolve, sep } from "node:path";
 import {
   callName,
   enclosingRule,
+  isNullable,
   isRuleDisabled,
   isRuleProperty,
   isSmallSequenceElement,
@@ -11,8 +13,10 @@ import {
   report,
   rule,
   ruleName,
+  unwrap,
 } from "../helpers.js";
 import {
+  keywordInlineSymbols,
   projectPrecedenceSymbols,
   rootMetadataSymbols,
   usedOutsideFile,
@@ -24,6 +28,99 @@ const keyword = (node) => memberName(node)?.startsWith("_kw_") || isStaticKeywor
 const keywordToken = (node) =>
   keyword(node) ||
   (node?.type === "Literal" && typeof node.value === "string" && /^[a-z]/i.test(node.value));
+
+function blockSuffixParts(body) {
+  if (body.arguments.length !== 3) return null;
+  const [options, qualifier, block] = body.arguments;
+  const parts = [optionalValue(options), optionalValue(qualifier), block];
+  const [optionsName, qualifierName, blockName] = parts.map(memberName);
+  return optionsName?.startsWith("_") &&
+    !optionsName.startsWith("__") &&
+    qualifierName?.startsWith("__") &&
+    blockName &&
+    !blockName.startsWith("_") &&
+    parts.every((part) => !part.optional)
+    ? { optionsName, qualifierName, blockName }
+    : null;
+}
+
+function canInlineBlockSuffix(context, property, owner, use, parts, properties, references) {
+  const name = ruleName(property);
+  const ownerName = ruleName(owner);
+  const caller = owner.value.body;
+  if (
+    !ownerName.startsWith("_") ||
+    callName(caller) !== "seq" ||
+    caller.arguments.length < 2 ||
+    caller.arguments.at(-1) !== use ||
+    use.optional ||
+    !isStaticDsl(caller)
+  )
+    return false;
+
+  const entries = property.parent.properties;
+  const local = new Map(entries.map((entry) => [ruleName(entry), entry]));
+  const qualifier = local.get(parts.qualifierName);
+  const block = local.get(parts.blockName);
+  const blockBody = unwrap(block?.value.body);
+  if (
+    entries.some((entry) => !ruleName(entry) || entry.computed) ||
+    local.size !== entries.length ||
+    !qualifier ||
+    !isRuleProperty(qualifier) ||
+    !isStaticDsl(qualifier.value.body) ||
+    (block &&
+      (!blockBody ||
+        !isStaticDsl(block.value.body) ||
+        isNullable(block.value.body) ||
+        blockBody.type === "Literal" ||
+        ["token", "token.immediate", "kw"].includes(callName(blockBody)))) ||
+    [property, owner, qualifier].some(
+      (entry) => entry.value.async || entry.value.params.length !== 1,
+    )
+  )
+    return false;
+
+  const boundaries = new Set([name, ownerName]);
+  const inline = keywordInlineSymbols(context);
+  const restricted = rootMetadataSymbols(context, [
+    "conflicts",
+    "precedences",
+    "supertypes",
+    "externals",
+    "extras",
+    "word",
+  ]);
+  for (const symbol of projectPrecedenceSymbols(context)) restricted.add(symbol);
+  if (
+    [...boundaries].some((symbol) => inline.has(symbol) || restricted.has(symbol)) ||
+    Object.values(parts).some((symbol) => inline.has(symbol)) ||
+    (references.get(ownerName) ?? []).some((reference) => !enclosingRule(reference)) ||
+    properties.some(
+      (entry) => entry !== property && entry !== owner && boundaries.has(ruleName(entry)),
+    ) ||
+    [property, owner, property.value.body, caller].some((node) => hasDisabledPart(context, node))
+  )
+    return false;
+
+  const [directory, ...file] = relative(context.cwd, resolve(context.cwd, context.filename)).split(
+    sep,
+  );
+  const sourceDirectories = file.length && directory !== ".." ? [directory] : [];
+  return !usedOutsideFile(
+    context,
+    (tokens) => tokens.some((token) => boundaries.has(token.replace(/^(["'`])(.*)\1$/, "$2"))),
+    { sourceDirectories },
+  );
+}
+
+function hasDisabledPart(context, node) {
+  return (
+    isRuleDisabled(context, node) ||
+    (node.type === "CallExpression" &&
+      node.arguments.some((argument) => hasDisabledPart(context, argument)))
+  );
+}
 
 function isNamedAlias(node, matchesSource) {
   if (callName(node) !== "alias" || node.arguments.length !== 2) return false;
@@ -252,14 +349,11 @@ function canInlinePrivateBody(context, property, owner, localRules, references, 
   )
     return false;
 
-  const suppressed = (node) =>
-    isRuleDisabled(context, node) ||
-    (node.type === "CallExpression" && node.arguments.some(suppressed));
   if (
     isRuleDisabled(context, property) ||
     isRuleDisabled(context, owner) ||
-    suppressed(sequence) ||
-    suppressed(body)
+    hasDisabledPart(context, sequence) ||
+    hasDisabledPart(context, body)
   )
     return false;
 
@@ -300,9 +394,21 @@ export const singleUseSequence = rule((context) => {
   const properties = [];
   const references = new Map();
   let dynamicReference = false;
+  let passedRuleObject = false;
   return {
     Property(node) {
       if (isRuleProperty(node)) properties.push(node);
+    },
+    Identifier(node) {
+      if (node.name !== "$") return;
+      const parent = node.parent;
+      if (parent.params?.includes(node)) return;
+      if (
+        parent.type === "MemberExpression" &&
+        (parent.object === node || (!parent.computed && parent.property === node))
+      )
+        return;
+      passedRuleObject = true;
     },
     MemberExpression(node) {
       const name = memberName(node);
@@ -330,12 +436,37 @@ export const singleUseSequence = rule((context) => {
           body.arguments.length >= 2 &&
           body.arguments.length <= 3 &&
           body.arguments.every(isSmallSequenceElement);
-        if (!smallSequence && !orderedListBody && !listTailBody && !choiceArmBody) continue;
+        const blockSuffix = blockSuffixParts(body);
+        if (!blockSuffix && !smallSequence && !orderedListBody && !listTailBody && !choiceArmBody)
+          continue;
         const uses = references.get(name) ?? [];
         if (uses.length !== 1) continue;
         const use = uses[0];
         const owner = enclosingRule(use);
         if (!owner || owner === property || owner.parent !== property.parent) continue;
+        if (blockSuffix) {
+          if (
+            dynamicReference ||
+            passedRuleObject ||
+            !canInlineBlockSuffix(
+              context,
+              property,
+              owner,
+              use,
+              blockSuffix,
+              properties,
+              references,
+            )
+          )
+            continue;
+          report(
+            context,
+            property,
+            "single-use-sequence",
+            `${name} has one direct trailing use in ${ruleName(owner)} after its header. Try adding ${name} to grammar.inline to expand the ordered optional modifiers before the named body. Compare parser metrics and complete valid and recovery trees.`,
+          );
+          continue;
+        }
         if (!smallSequence) {
           if (dynamicReference) continue;
           const localRules = new Map(
