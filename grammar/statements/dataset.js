@@ -82,6 +82,7 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/optional-delimited-list-inline
   __dataset_parent_fields_after_phrase: ($) =>
     seq(kw("PARENT-FIELDS-AFTER"), "(", $.__dataset_parent_fields_after, ")"),
+  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
   __dataset_parent_fields_after: ($) =>
     seq(field("after_field", $.identifier), optional(seq(",", $.__dataset_parent_fields_after))),
   // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
