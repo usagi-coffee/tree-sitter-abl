@@ -265,6 +265,7 @@ export default grammar({
     $.__define_preprocessor_body,
     $.__var_storage_modifier,
     $.__display_window_frame_phrases,
+    $.__display_fields_body,
     $.system_handle_identifier,
   ],
 
