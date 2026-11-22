@@ -7,6 +7,7 @@ export default ({ kw }) => ({
           $._expression,
           $._kw_then,
           field("then", $.__if_branch),
+          // oxlint-disable-next-line tree-sitter-optimize/inline-branch-separator-boundary
           optional(seq($._kw_else, field("else", $.__if_branch))),
         ),
       ),
