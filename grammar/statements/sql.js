@@ -146,7 +146,7 @@ export default ({ kw }) => ({
       optional($.__sql_having_clause),
       optional($.__sql_order_by_clause),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
   __sql_table_references: ($) =>
     seq(field("table", $.__sql_table_reference), optional(seq(",", $.__sql_table_references))),
   // `*`, `t.*`, `COUNT(*)`, or an expression with an optional column title. An
