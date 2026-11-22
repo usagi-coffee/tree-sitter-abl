@@ -88,14 +88,20 @@ export default ({ kw }) => ({
   // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
   __dataset_modifier: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-      seq(alias($._kw_new, $.new_modifier), alias(kw("SHARED"), $.scope_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-      alias(kw("SHARED"), $.scope_modifier),
+      $._definition_scope_modifier,
+      seq(
+        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        alias(kw("PRIVATE"), $.access_modifier),
+        choice(
+          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          seq(alias(kw("STATIC"), $.static_modifier), optional($._serialization_modifier)),
+          $._serialization_modifier,
+        ),
+      ),
       // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
-        // oxlint-disable-next-line tree-sitter-optimize/shared-choice, tree-sitter-optimize/inline-keyword-owner
-        choice(alias(kw("PRIVATE"), $.access_modifier), alias(kw("PROTECTED"), $.access_modifier)),
+        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        alias(kw("PROTECTED"), $.access_modifier),
         // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("STATIC"), $.static_modifier)),
         optional($._serialization_modifier),
