@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { outputTerminalOptions } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { outputTerminalOptions } from "../lint/index.js";
 
 const name = "output-terminal-options";
 const close = "alias($._kw_close, $.close)";
@@ -74,7 +74,7 @@ const after = before
 const message = /existing OUTPUT shared option list.*terminal alternative.*right-recursive THROUGH/;
 const appendRule = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (part, rule = "rule-to-test/" + name) =>
-  before.replace(part, "\n  // oxlint-disable-next-line " + rule + "\n  " + part);
+  before.replace(part, "\n  // eslint-disable-next-line " + rule + "\n  " + part);
 
 const directory = mkdtempSync(join(tmpdir(), "abl-output-terminal-options-"));
 const fixture = (label, code = before) => ({

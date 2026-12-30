@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedKeywordChoiceSubset } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedKeywordChoiceSubset } from "../lint/index.js";
 
 const ruleId = "shared-keyword-choice-subset";
 const directory = mkdtempSync(join(tmpdir(), "keyword-choice-subset-"));
@@ -50,7 +50,7 @@ const test = (name, code, reports = false) =>
     invalid: reports ? [{ ...example(name, code), errors: expected }] : [],
   });
 const suppress = (code, phrase, ruleName = ruleId) =>
-  code.replace(phrase, `// oxlint-disable-next-line rule-to-test/${ruleName}\n${phrase}`);
+  code.replace(phrase, `// eslint-disable-next-line rule-to-test/${ruleName}\n${phrase}`);
 
 try {
   mkdirSync(join(directory, "grammar"), { recursive: true });

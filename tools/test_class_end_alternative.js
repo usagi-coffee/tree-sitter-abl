@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { classEndAlternative } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { classEndAlternative } from "../lint/index.js";
 
 const name = "class-end-alternative";
 const body =
@@ -37,7 +37,7 @@ const fixture = (label, code = before) => ({
 });
 const addRule = (rule) => before.replace("\n});", `\n  ${rule},\n});`);
 const suppress = (part, rule = `rule-to-test/${name}`) =>
-  before.replace(part, `\n  // oxlint-disable-next-line ${rule}\n  ${part}`);
+  before.replace(part, `\n  // eslint-disable-next-line ${rule}\n  ${part}`);
 const message =
   /moving required END.*right-recursive class member list.*aliases in order.*right precedence.*optional CLASS in the compound body/;
 

@@ -6,11 +6,11 @@ export default ({ kw }) => ({
       optional(
         choice(
           seq($._stream_phrase, optional(alias($.__readkey_pause_phrase, $.pause_phrase))),
-          // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+          // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
           alias($.__readkey_pause_phrase, $.pause_phrase),
         ),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
   __readkey_pause_phrase: ($) => seq(kw("PAUSE"), field("pause", $._expression)),
 });

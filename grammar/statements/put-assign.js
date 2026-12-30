@@ -1,12 +1,12 @@
 export default ({ kw }) => ({
   put_assign_statement: ($) => seq($.__put_assign_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __put_assign_prefix: ($) =>
     seq(
       field(
         "type",
-        // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+        // eslint-disable-next-line tree-sitter-optimize/body-extraction
         choice(
           alias(kw("PUT-BYTE"), $.identifier),
           alias(kw("PUT-BYTES"), $.identifier),

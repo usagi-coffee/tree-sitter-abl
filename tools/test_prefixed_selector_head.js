@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { prefixedSelectorHeadExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { prefixedSelectorHeadExtraction } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-prefixed-selector-head-"));
 const selector = 'choice(kw("TABLE"), $._kw_view)';
@@ -89,7 +89,7 @@ try {
           `rule-specific suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/prefixed-selector-head-extraction\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/prefixed-selector-head-extraction\n${part}`,
           ),
         ),
       ),
@@ -147,7 +147,7 @@ try {
           "unrelated suppression",
           before.replace(
             "demo:",
-            "\n// oxlint-disable-next-line tree-sitter-optimize/recurse\ndemo:",
+            "\n// eslint-disable-next-line tree-sitter-optimize/recurse\ndemo:",
           ),
         ),
         errors: [{ message }],

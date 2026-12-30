@@ -1,17 +1,17 @@
 export default ({ kw }) => ({
-  // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction
   disable_statement: ($) => seq($._kw_disable, optional($.__disable_body), $._terminator),
 
   __disable_body: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("UNLESS-HIDDEN"), $.unless_hidden)),
       $.__disable_items,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __disable_items: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner, tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner, tree-sitter-optimize/non-empty-tail-extraction
       seq(alias(kw("ALL"), $.all), optional($._except_fields), optional($.frame_phrase)),
       $.__disable_items_list,
     ),
@@ -23,10 +23,10 @@ export default ({ kw }) => ({
       ),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __disable_item: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         field("field", $._identifier_or_array_access),
         optional($._format_phrases),

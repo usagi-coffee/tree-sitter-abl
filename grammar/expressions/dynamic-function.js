@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   dynamic_function_call: ($) => seq($.__dynamic_function_prefix, ")"),
   __dynamic_function_prefix: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       kw("DYNAMIC-FUNCTION"),
       "(",
@@ -37,6 +37,6 @@ export default ({ kw }) => ({
     seq($.__dynamic_function_atom, $.__dynamic_function_concatenation_tail),
   __dynamic_function_concatenation_tail: ($) =>
     seq("+", $.__dynamic_function_atom, optional($.__dynamic_function_concatenation_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
   __dynamic_function_atom: ($) => choice($._text_operand, $.parenthesized_expression),
 });

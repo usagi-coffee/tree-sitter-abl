@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { rightRecursiveSortItemInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { rightRecursiveSortItemInline } from "../lint/index.js";
 
 const name = "right-recursive-sort-item-inline";
 const key = 'field("field", $._qualified_identifier)';
@@ -32,7 +32,7 @@ const message =
   /only as the item of right-recursive.*inlining the qualified-name field and optional sort order/;
 const warning = (label, code) => ({ ...fixture(label, code), errors: [{ message }] });
 const suppress = (part, id) =>
-  before.replace(part, `\n  // oxlint-disable-next-line ${id}\n  ${part}`);
+  before.replace(part, `\n  // eslint-disable-next-line ${id}\n  ${part}`);
 
 try {
   mkdirSync(join(directory, "grammar", "statements"), { recursive: true });

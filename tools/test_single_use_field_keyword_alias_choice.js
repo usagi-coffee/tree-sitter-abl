@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseFieldKeywordAliasChoice } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseFieldKeywordAliasChoice } from "../lint/index.js";
 
 const name = "single-use-field-keyword-alias-choice";
 const directory = mkdtempSync(join(tmpdir(), "abl-single-use-field-keyword-alias-choice-"));
@@ -92,7 +92,7 @@ try {
       ...[`${helper}:`, body, choices[0], field, "__put_assign_prefix:"].map((part) =>
         test(
           `suppressed at ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${name}\n${part}`),
         ),
       ),
     ],

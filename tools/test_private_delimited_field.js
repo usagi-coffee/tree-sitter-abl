@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { multiUsePrivateDelimitedFieldInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { multiUsePrivateDelimitedFieldInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-private-delimited-field-"));
 const sequence = 'seq("(", field("amount", $.expression), ")")';
@@ -125,7 +125,7 @@ try {
             `rule-specific suppression at ${part}`,
             before.replace(
               part,
-              `\n// oxlint-disable-next-line rule-to-test/multi-use-private-delimited-field-inline\n${part}`,
+              `\n// eslint-disable-next-line rule-to-test/multi-use-private-delimited-field-inline\n${part}`,
             ),
           ),
         ),
@@ -197,7 +197,7 @@ try {
             "unrelated suppression",
             before.replace(
               "__amount:",
-              "// oxlint-disable-next-line tree-sitter-optimize/closing-delimiter-hoist\n__amount:",
+              "// eslint-disable-next-line tree-sitter-optimize/closing-delimiter-hoist\n__amount:",
             ),
           ),
           errors: [{ message }],

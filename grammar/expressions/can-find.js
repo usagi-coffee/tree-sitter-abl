@@ -14,7 +14,7 @@ export default ({ kw }) => ({
       ),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __record_query_options: ($) =>
     choice(seq($.of_phrase, optional($.__record_query_after_of)), $.__record_query_after_of),
   __record_query_after_of: ($) =>
@@ -33,7 +33,7 @@ export default ({ kw }) => ({
       ),
       $.__record_query_after_frame,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __record_query_after_frame: ($) =>
     choice(
       choice(
@@ -50,10 +50,10 @@ export default ({ kw }) => ({
             ),
           ),
         ),
-        // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+        // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
         seq(
           alias($.__record_query_lock_phrase, $.no_lock),
-          // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+          // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
           optional(alias($.__record_query_where_phrase, $.where_phrase)),
           optional($.__record_query_use_index),
         ),
@@ -66,13 +66,13 @@ export default ({ kw }) => ({
   __record_query_frame_phrase: ($) =>
     seq(
       $._kw_and,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("FRAME", { offset: 4 }),
       optional(field("frame", $._frame_name)),
       field("field", $.identifier),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/keyword-reuse
+  // eslint-disable-next-line tree-sitter-optimize/keyword-reuse
   __record_query_lock_phrase: ($) => kw("NO-LOCK"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/multi-use-private-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/multi-use-private-keyword-field-inline
   __record_query_use_index: ($) => seq($._kw_use_index, field("index", $._qualified_identifier)),
 });

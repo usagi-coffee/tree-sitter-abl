@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { triggersTerminalEnd } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { triggersTerminalEnd } from "../lint/index.js";
 
 const name = "triggers-terminal-end";
 const body =
@@ -30,7 +30,7 @@ const after = before
   .replace("\n});", "\n  __triggers_entry: ($) => " + entry + "),\n});");
 const appendRule = (rule) => before.replace("\n});", "\n  " + rule + ",\n});");
 const suppress = (target, id = "rule-to-test/" + name) =>
-  before.replace(target, "// oxlint-disable-next-line " + id + "\n  " + target);
+  before.replace(target, "// eslint-disable-next-line " + id + "\n  " + target);
 const message =
   /complete ON entry into a private helper.*required END the terminal alternative.*TRIGGERS entry list/;
 

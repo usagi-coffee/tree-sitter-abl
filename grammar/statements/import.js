@@ -1,16 +1,16 @@
 export default ({ kw }) => ({
   import_statement: ($) => seq($.__import_prefix, $.__import_body, $._no_error_terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __import_prefix: ($) => seq(kw("IMPORT"), optional($._stream_phrase)),
   __import_body: ($) =>
     seq(
       choice($.__import_fields_phrase, alias($.__import_unformatted_phrase, $.unformatted_phrase)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("NO-LOBS"), $.no_lobs)),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
   __import_fields_phrase: ($) =>
     seq(
       optional($.delimiter_phrase),

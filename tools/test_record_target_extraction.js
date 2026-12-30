@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { recordTargetExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { recordTargetExtraction } from "../lint/index.js";
 
 const selector = `optional(choice(
     alias($._kw_first, $.first), alias($._kw_last, $.last), alias($._kw_next, $.next),
@@ -33,7 +33,7 @@ const extracted = before
   .replace("\n});", `\n  __find_target: ($) => seq(${target}),\n});`);
 const name = "record-target-extraction";
 const suppress = (part, rule = `rule-to-test/${name}`) =>
-  before.replace(part, `\n  // oxlint-disable-next-line ${rule}\n  ${part}`);
+  before.replace(part, `\n  // eslint-disable-next-line ${rule}\n  ${part}`);
 const message =
   /extracting the table field and optional constant expression into one private target rule.*selector aliases, recursive options, enclosing precedence and terminator/;
 const directory = mkdtempSync(join(tmpdir(), "abl-record-target-"));

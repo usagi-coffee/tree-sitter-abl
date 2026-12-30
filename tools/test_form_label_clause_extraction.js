@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { formLabelClauseExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { formLabelClauseExtraction } from "../lint/index.js";
 
 const ruleId = "form-label-clause-extraction";
 const helper = "__form_label_clause";
@@ -43,7 +43,7 @@ const measuredPrecedence = "export default ($) => [[$.__form_item, $._widgets],]
 const suppress = (rule) =>
   before.replace(
     `optional(${directLabel})`,
-    `// oxlint-disable-next-line ${rule}\n      optional(${directLabel})`,
+    `// eslint-disable-next-line ${rule}\n      optional(${directLabel})`,
   );
 const message = /extracting the optional FORM LABEL clause.*private rule carrying prec\.right/;
 

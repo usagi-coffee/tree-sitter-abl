@@ -37,7 +37,7 @@ export default ({ kw }) => ({
           field("target", $._assignable),
           $.__dde_item_time_body,
         ),
-        // oxlint-disable-next-line tree-sitter-optimize/sequence-subset
+        // eslint-disable-next-line tree-sitter-optimize/sequence-subset
         seq(
           field("action", alias(kw("INITIATE"), $.identifier)),
           field("ddeid", $._expression),
@@ -53,6 +53,6 @@ export default ({ kw }) => ({
   __dde_mode: ($) => choice(kw("START"), $._kw_stop),
   __dde_item_time_body: ($) =>
     seq(kw("ITEM"), field("item", $._expression), optional($.__dde_time_phrase)),
-  // oxlint-disable-next-line tree-sitter-optimize/multi-use-private-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/multi-use-private-keyword-field-inline
   __dde_time_phrase: ($) => seq(kw("TIME"), field("time", $._expression)),
 });

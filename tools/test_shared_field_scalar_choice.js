@@ -1,8 +1,8 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedFieldScalarChoice } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedFieldScalarChoice } from "../lint/index.js";
 
 const name = "shared-field-scalar-choice";
 const selector = "_identifier_or_string_literal";
@@ -125,7 +125,7 @@ try {
       ].map((part) =>
         test(
           `disabled on ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${name}\n${part}`),
         ),
       ),
     ],

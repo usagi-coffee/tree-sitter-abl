@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseKeywordSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseKeywordSequence } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-qualified-keyword-field-"));
 const modifier = 'optional(field("kind", kw("TEMP-TABLE")))';
@@ -135,13 +135,13 @@ try {
           `suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/single-use-keyword-sequence\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/single-use-keyword-sequence\n${part}`,
           ),
         ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/single-use-keyword-sequence\n${before}`,
+        `/* eslint-disable rule-to-test/single-use-keyword-sequence */\n${before}`,
       ),
     ],
     invalid: [
@@ -188,7 +188,7 @@ try {
           "another rule suppression",
           before.replace(
             flag,
-            `// oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner\n${flag}`,
+            `// eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner\n${flag}`,
           ),
         ),
         errors: [{ message }],

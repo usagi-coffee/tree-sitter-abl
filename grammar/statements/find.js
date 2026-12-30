@@ -2,7 +2,7 @@ export default ({ kw }) => ({
   find_statement: ($) => seq($.__find_prefix, $._terminator),
 
   __find_prefix: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       $._kw_find,
       optional(
@@ -18,7 +18,7 @@ export default ({ kw }) => ({
       optional($.__find_options),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __find_target: ($) =>
     seq(field("table", $._qualified_identifier), optional(field("constant", $._expression))),
 
@@ -30,21 +30,21 @@ export default ({ kw }) => ({
       ),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
   _find_record_option: ($) =>
     choice(
       $._lock_option,
       alias(kw("SHARE"), $.share),
       alias(kw("EXCLUSIVE"), $.exclusive),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-WAIT"), $.no_wait),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-ERROR"), $.no_error),
       alias(kw("NO-PREFETCH"), $.no_prefetch),
       seq($._kw_using, field("values", $._expressions)),
       seq($._kw_use_index, field("index", $._qualified_identifier)),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence
   __find_where_phrase: ($) => seq($._kw_where, field("where", $._expression)),
 });

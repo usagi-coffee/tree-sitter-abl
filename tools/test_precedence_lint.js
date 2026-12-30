@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { noNumericPrecedence, hoistRulePrecedence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { noNumericPrecedence, hoistRulePrecedence } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-precedence-lint-"));
 const fixture = (code) => ({
@@ -27,7 +27,7 @@ try {
       fixture('const value = prec(2, "outside grammar");'),
       fixture(
         grammar(
-          "// oxlint-disable-next-line rule-to-test/no-numeric-precedence\nitem: ($) => prec(1, $.identifier)",
+          "// eslint-disable-next-line rule-to-test/no-numeric-precedence\nitem: ($) => prec(1, $.identifier)",
         ),
       ),
     ],
@@ -80,13 +80,13 @@ try {
       fixture(
         helper().replace(
           "__clause: ($)",
-          "// oxlint-disable-next-line rule-to-test/hoist-rule-precedence\n__clause: ($)",
+          "// eslint-disable-next-line rule-to-test/hoist-rule-precedence\n__clause: ($)",
         ),
       ),
       fixture(
         helper().replace(
           "parent: ($)",
-          "// oxlint-disable-next-line rule-to-test/hoist-rule-precedence\nparent: ($)",
+          "// eslint-disable-next-line rule-to-test/hoist-rule-precedence\nparent: ($)",
         ),
       ),
     ],
@@ -118,7 +118,7 @@ try {
         ...fixture(
           helper().replace(
             "__clause: ($)",
-            "// oxlint-disable-next-line rule-to-test/single-use-precedence\n__clause: ($)",
+            "// eslint-disable-next-line rule-to-test/single-use-precedence\n__clause: ($)",
           ),
         ),
         errors: 1,

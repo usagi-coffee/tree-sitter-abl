@@ -74,7 +74,7 @@ function tokenize(source, directiveId) {
     offset = token.offset + value.length;
     if (comment) {
       const directive = value.match(
-        /^\/(?:\/|\*)\s*oxlint-(disable-next-line|disable-line|disable|enable)\b([^\n]*)/,
+        /^\/(?:\/|\*)\s*eslint-(disable-next-line|disable-line|disable|enable)\b([^\n]*)/,
       );
       if (
         directive &&

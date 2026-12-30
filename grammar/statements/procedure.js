@@ -2,7 +2,7 @@ export default ({ kw }) => ({
   procedure_definition: ($) => seq($.__procedure_header, alias($.__procedure_body, $.body)),
 
   __procedure_header: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       $._kw_procedure,
       optional($._routine_access_modifier),
@@ -20,7 +20,7 @@ export default ({ kw }) => ({
     ),
   __procedure_options: ($) =>
     prec.right(seq($.__procedure_option, optional($.__procedure_options))),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __procedure_option: ($) =>
     choice(
       alias(kw("CDECL"), $.cdecl),
@@ -32,7 +32,7 @@ export default ({ kw }) => ({
     ),
 
   __procedure_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction
+    // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction
     seq($.__procedure_compound_body, optional($._kw_procedure), $._terminator),
   __procedure_compound_body: ($) => seq($._block_opener, optional($._statements), $._kw_end),
 
@@ -40,23 +40,23 @@ export default ({ kw }) => ({
 
   __procedure_external_phrase: ($) =>
     prec.left(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         $._kw_external,
         field("library", alias($.string_literal, "_escaped_string")),
         optional(
           choice(
-            // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
             alias(kw("CDECL"), $.cdecl),
             alias(kw("PASCAL"), $.pascal),
             alias(kw("STDCALL"), $.stdcall),
           ),
         ),
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         optional(seq($._kw_ordinal, field("ordinal", $.number_literal))),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("PERSISTENT"), $.persistent)),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("THREAD-SAFE"), $.thread_safe)),
       ),
     ),

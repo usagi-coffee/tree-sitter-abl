@@ -1,5 +1,5 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { persistentRunSuffixExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { persistentRunSuffixExtraction } from "../lint/index.js";
 
 const argumentList = "optional($.arguments)";
 const inPhrase = "alias($.__on_in_phrase, $.in_phrase)";
@@ -29,7 +29,7 @@ const after = before.replace(suffix, "optional($.__on_persistent_run_suffix)").r
 });`,
 );
 const rule = "persistent-run-suffix-extraction";
-const suppression = `// oxlint-disable-next-line rule-to-test/${rule}`;
+const suppression = `// eslint-disable-next-line rule-to-test/${rule}`;
 const message = /extracting the PERSISTENT RUN arguments and IN phrase.*up to two argument lists/;
 
 new RuleTester().run(rule, persistentRunSuffixExtraction, {
@@ -77,7 +77,7 @@ new RuleTester().run(rule, persistentRunSuffixExtraction, {
     {
       code: before.replace(
         branch,
-        `\n    // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction\n    ${branch}`,
+        `\n    // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction\n    ${branch}`,
       ),
       errors: [{ message }],
     },

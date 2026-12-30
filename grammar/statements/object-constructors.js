@@ -10,9 +10,9 @@ export default ({ kw }) => ({
       $.arguments,
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction
   this_object_statement: ($) => seq(kw("THIS-OBJECT"), optional($.arguments), $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction, tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction, tree-sitter-optimize/tail-extraction
   super_statement: ($) => seq($._kw_super, optional($.arguments), $._terminator),
 });

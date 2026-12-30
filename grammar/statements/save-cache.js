@@ -5,14 +5,14 @@ export default ({ kw }) => ({
     seq(
       $._kw_save,
       $._kw_cache,
-      // oxlint-disable-next-line tree-sitter-optimize/choice-product-extraction
+      // eslint-disable-next-line tree-sitter-optimize/choice-product-extraction
       choice($._kw_current, kw("COMPLETE")),
       choice(field("database", $.identifier), field("database", $.__save_cache_value_expression)),
       $._kw_to,
       choice(field("path", $.string_literal), field("path", $.__save_cache_value_expression)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/sequence-subset
+  // eslint-disable-next-line tree-sitter-optimize/sequence-subset
   __save_cache_value_expression: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+    // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
     seq($._kw_value, $._parenthesized_expression_prefix, ")"),
 });

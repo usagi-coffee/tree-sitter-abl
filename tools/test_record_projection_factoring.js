@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { recordProjectionFactoring } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { recordProjectionFactoring } from "../lint/index.js";
 
 const name = "record-projection-factoring";
 const keyword = 'kw("FIELDS", { alias: "FIELD", offset: 5 })';
@@ -34,7 +34,7 @@ const after = before
 const message =
   /extracting the existing FIELDS clause.*first alternative.*before required EXCEPT.*FIELD abbreviation, optional parentheses, and enclosing field_list alias/;
 const suppress = (part, rule = `rule-to-test/${name}`) =>
-  before.replace(part, `\n    // oxlint-disable-next-line ${rule}\n    ${part}`);
+  before.replace(part, `\n    // eslint-disable-next-line ${rule}\n    ${part}`);
 
 const directory = mkdtempSync(join(tmpdir(), "abl-record-projection-"));
 const fixture = (label, code = before) => ({

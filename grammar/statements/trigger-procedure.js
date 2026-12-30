@@ -10,7 +10,7 @@ export default ({ kw }) => ({
         // Simple events: CREATE, DELETE, FIND, REPLICATION-CREATE, etc.
         seq(field("event", $.identifier), $._kw_of, field("object", $.identifier)),
         // WRITE event with optional NEW and OLD buffers
-        // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+        // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
         seq(
           $._kw_write,
           $._kw_of,
@@ -32,7 +32,7 @@ export default ({ kw }) => ({
       ),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __trigger_procedure_old_buffer: ($) =>
     seq($._kw_old, optional($._kw_buffer), field("old_buffer", $.identifier)),
 
@@ -42,7 +42,7 @@ export default ({ kw }) => ({
       field("value", $.identifier),
       $.__trigger_procedure_value_declaration,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/choice-suffix-hoist
+  // eslint-disable-next-line tree-sitter-optimize/choice-suffix-hoist
   __trigger_procedure_value_declaration: ($) =>
     seq(
       choice(
@@ -53,10 +53,10 @@ export default ({ kw }) => ({
     ),
   __trigger_procedure_options: ($) =>
     prec.right(seq($.__trigger_procedure_option, optional($.__trigger_procedure_options))),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __trigger_procedure_option: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner -- this occurrence is part of a distinct trigger option sequence
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner -- this occurrence is part of a distinct trigger option sequence
       seq(kw("COLUMN-LABEL"), field("label", $.string_literal)),
       $._format_string,
       seq(kw("INITIAL"), field("initial", $._expression)),

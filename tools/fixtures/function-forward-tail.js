@@ -1,6 +1,6 @@
 export default ({ kw }) => ({
   __function_forward_head: ($) => seq($.__function_signature, optional($.__function_forward_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __function_forward_tail: ($) =>
     choice(
       seq(

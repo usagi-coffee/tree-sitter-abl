@@ -10,7 +10,7 @@ export default ({ kw }) => ({
       ),
       kw("EDITING"),
       alias($._colon, ":"),
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat1($._statement),
       $._kw_end,
     ),

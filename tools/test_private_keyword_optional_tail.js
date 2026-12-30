@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { multiUsePrivateKeywordOptionalTailInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { multiUsePrivateKeywordOptionalTailInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-private-keyword-optional-tail-"));
 const sequence = 'seq(kw("WITH", { offset: 2 }), optional($.__items))';
@@ -99,7 +99,7 @@ try {
             `rule-specific suppression at ${part}`,
             before.replace(
               part,
-              `\n// oxlint-disable-next-line rule-to-test/multi-use-private-keyword-optional-tail-inline\n${part}`,
+              `\n// eslint-disable-next-line rule-to-test/multi-use-private-keyword-optional-tail-inline\n${part}`,
             ),
           ),
         ),
@@ -146,7 +146,7 @@ try {
             "unrelated suppression",
             before.replace(
               "__clause:",
-              "// oxlint-disable-next-line tree-sitter-optimize/single-use-sequence\n__clause:",
+              "// eslint-disable-next-line tree-sitter-optimize/single-use-sequence\n__clause:",
             ),
           ),
           errors: [{ message }],

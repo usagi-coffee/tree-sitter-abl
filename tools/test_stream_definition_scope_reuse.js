@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { streamDefinitionScopeReuse } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { streamDefinitionScopeReuse } from "../lint/index.js";
 
 const ruleId = "stream-definition-scope-reuse";
 const prefixName = "__stream_prefix";
@@ -35,7 +35,7 @@ const append = (property) => before.replace("\n});", "\n  " + property + ",\n});
 const suppress = (rule = "rule-to-test/" + ruleId) =>
   before.replace(
     modifierName + ":",
-    "// oxlint-disable-next-line " + rule + "\n  " + modifierName + ":",
+    "// eslint-disable-next-line " + rule + "\n  " + modifierName + ":",
   );
 
 const directory = mkdtempSync(join(tmpdir(), "abl-stream-definition-scope-reuse-"));

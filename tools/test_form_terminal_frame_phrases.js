@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { formTerminalFramePhrases } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { formTerminalFramePhrases } from "../lint/index.js";
 
 const name = "form-terminal-frame-phrases";
 const itemAlias = "alias($.__form_item, $.form_item)";
@@ -42,7 +42,7 @@ const after = before
 const message = /nonempty frame phrase sequence.*terminal alternative.*right-recursive FORM body/;
 const appendRule = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (part, rule = "rule-to-test/" + name) =>
-  before.replace(part, "\n  // oxlint-disable-next-line " + rule + "\n  " + part);
+  before.replace(part, "\n  // eslint-disable-next-line " + rule + "\n  " + part);
 const directory = mkdtempSync(join(tmpdir(), "abl-form-terminal-frame-phrases-"));
 const fixture = (label, code = before) => ({
   name: label,

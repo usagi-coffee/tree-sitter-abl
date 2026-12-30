@@ -11,11 +11,11 @@ export default ({ kw }) => ({
       optional($.__buffer_compare_tail),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __buffer_compare_tail: ($) =>
     choice(
       seq(
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         choice(alias(kw("CASE-SENSITIVE"), $.case_sensitive), alias(kw("BINARY"), $.binary)),
         optional($.__buffer_compare_after_mode),
       ),
@@ -33,10 +33,10 @@ export default ({ kw }) => ({
     choice(
       seq(
         alias($.__buffer_compare_compares_block, $.compares_block),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("NO-LOBS"), $.no_lobs)),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-LOBS"), $.no_lobs),
     ),
 
@@ -66,6 +66,6 @@ export default ({ kw }) => ({
       $._kw_then,
       field("action", $._statement),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/multi-use-private-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/multi-use-private-choice-inline
   __buffer_compare_when_operand: ($) => choice($._primary_expression, $.argument_reference),
 });

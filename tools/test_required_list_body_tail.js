@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseSequence } from "../lint/index.js";
 
 const use = "$.__underline_body";
 const prefix = "$.__underline_prefix";
@@ -21,7 +21,7 @@ const before = `export default ({ kw }) => ({
   ${definition}
   ${listDefinition}
 });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-sequence";
 const message = /sole unaliased tail.*inlining its required field list and optional phrase/;
 const directory = mkdtempSync(join(tmpdir(), "abl-required-list-body-tail-"));
 const fixture = (name, code = before) => ({

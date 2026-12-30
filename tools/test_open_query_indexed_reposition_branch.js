@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { openQueryIndexedRepositionBranch } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { openQueryIndexedRepositionBranch } from "../lint/index.js";
 
 const ruleId = "open-query-indexed-reposition-branch";
 const indexedBranch =
@@ -52,7 +52,7 @@ const append = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (rule) =>
   before.replace(
     "__open_query_reposition_tail: ($)",
-    `// oxlint-disable-next-line ${rule}\n  __open_query_reposition_tail: ($)`,
+    `// eslint-disable-next-line ${rule}\n  __open_query_reposition_tail: ($)`,
   );
 const message = /extracting the INDEXED-REPOSITION sequence.*folding the old dispatcher/;
 const coreDispatch =

@@ -1,8 +1,8 @@
 export default ({ kw }) => ({
   image_phrase: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/leading-keyword-field-boundary
+      // eslint-disable-next-line tree-sitter-optimize/leading-keyword-field-boundary
       choice($._kw_file, kw("FILENAME")),
       field("file", $._expression),
       optional(

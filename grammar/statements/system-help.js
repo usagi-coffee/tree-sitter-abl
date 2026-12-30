@@ -2,7 +2,7 @@ export default ({ kw }) => ({
   system_help_statement: ($) => seq($.__system_help_prefix, $._no_error_terminator),
 
   __system_help_prefix: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       kw("SYSTEM-HELP"),
       field("topic", $._expression),
@@ -10,7 +10,7 @@ export default ({ kw }) => ({
       optional($.__system_help_action),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __system_help_action: ($) =>
     choice(
       alias(kw("CONTENTS"), $.contents),

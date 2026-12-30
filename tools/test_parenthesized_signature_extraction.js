@@ -1,5 +1,5 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { parenthesizedSignatureExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { parenthesizedSignatureExtraction } from "../lint/index.js";
 
 const parameters = `'(', optional($.__event_parameters), ')'`;
 const signature = `seq(optional(kw("SIGNATURE")), $._kw_void, ${parameters})`;
@@ -12,7 +12,7 @@ const rules = `
   __event_parameter: ($) => field("name", $.identifier),
 `;
 const fixture = `export default ({ kw }) => ({${rules}});`;
-const suppression = "// oxlint-disable-next-line rule-to-test/parenthesized-signature-extraction";
+const suppression = "// eslint-disable-next-line rule-to-test/parenthesized-signature-extraction";
 const message = /extracting the parentheses and optional parameter list/;
 
 new RuleTester().run("parenthesized-signature-extraction", parenthesizedSignatureExtraction, {
@@ -51,7 +51,7 @@ new RuleTester().run("parenthesized-signature-extraction", parenthesizedSignatur
         .replaceAll("__event_", "__callback_")
         .replace(
           "__callback_parameters:",
-          "// oxlint-disable-next-line tree-sitter-optimize/single-use-sequence\n  __callback_parameters:",
+          "// eslint-disable-next-line tree-sitter-optimize/single-use-sequence\n  __callback_parameters:",
         ),
       errors: [{ message }],
     },

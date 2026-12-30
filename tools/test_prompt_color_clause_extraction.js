@@ -1,12 +1,12 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { promptColorClauseExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { promptColorClauseExtraction } from "../lint/index.js";
 
 const clause = 'seq($._kw_prompt, field("prompt_color", $.__frame_color_value))';
 const prompt = `optional(${clause})`;
 const color = 'field("color", $.__frame_color_value)';
 const option = `seq($._kw_color, optional($._kw_display), ${color}, ${prompt})`;
 const rule = "prompt-color-clause-extraction";
-const suppression = `// oxlint-disable-next-line rule-to-test/${rule}`;
+const suppression = `// eslint-disable-next-line rule-to-test/${rule}`;
 const message = /extracting the PROMPT keyword and its color field.*Keep the clause optional/;
 const before = `export default () => ({
   __frame_option: ($) => choice($.unrelated_option, ${option}),
@@ -43,7 +43,7 @@ new RuleTester().run(rule, promptColorClauseExtraction, {
         .replaceAll("__frame_", "__widget_")
         .replace(
           "__widget_color_value:",
-          "// oxlint-disable-next-line tree-sitter-optimize/shared-choice\n  __widget_color_value:",
+          "// eslint-disable-next-line tree-sitter-optimize/shared-choice\n  __widget_color_value:",
         ),
       errors: [{ message }],
     },

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseSequence } from "../lint/index.js";
 
 const arm = "$.__route_options";
 const list = "$.__hops";
@@ -56,7 +56,7 @@ const fixture = (name, rules, metadata) => ({
   cwd: directory,
 });
 const moduleFixture = (name) => ({ name, code: modular, filename: module, cwd: directory });
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-sequence";
 const message = /unaliased arm in the required choice.*keyword alias, recursive list, phrase order/;
 
 try {

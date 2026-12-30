@@ -3,7 +3,7 @@ export default ({ kw }) => ({
 
   __underline_statement_body: ($) =>
     seq($.__underline_prefix, $.__underline_fields, optional($.frame_phrase)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __underline_prefix: ($) => seq(kw("UNDERLINE"), optional($._stream_phrase)),
 
   __underline_fields: ($) =>

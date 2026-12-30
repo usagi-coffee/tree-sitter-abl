@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { rightRecursiveClauseReuse } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { rightRecursiveClauseReuse } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-recursive-clause-"));
 const entry = "seq($._kw_next, prec.right(seq($.item, optional($.__rest))))";
@@ -171,7 +171,7 @@ try {
           `rule-specific suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/right-recursive-clause-reuse\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/right-recursive-clause-reuse\n${part}`,
           ),
         ),
       ),
@@ -226,7 +226,7 @@ try {
           "unrelated suppression",
           before.replace(
             "__entry:",
-            "// oxlint-disable-next-line tree-sitter-optimize/single-use-sequence\n__entry:",
+            "// eslint-disable-next-line tree-sitter-optimize/single-use-sequence\n__entry:",
           ),
         ),
         errors: [{ message }],

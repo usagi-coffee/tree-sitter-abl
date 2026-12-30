@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { storedProcedureParamNameExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { storedProcedureParamNameExtraction } from "../lint/index.js";
 
 const ruleId = "stored-procedure-param-name-extraction";
 const parameter = "__run_stored_procedure_param";
@@ -52,7 +52,7 @@ const measuredPrecedence = `export default ($) => [
 const suppress = (rule) =>
   before.replace(
     "optional(" + namePrefix + ")",
-    "// oxlint-disable-next-line " + rule + "\n      optional(" + namePrefix + ")",
+    "// eslint-disable-next-line " + rule + "\n      optional(" + namePrefix + ")",
   );
 const message = /extracting the optional PARAM name = prefix into a private helper/;
 

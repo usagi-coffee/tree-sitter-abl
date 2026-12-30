@@ -4,62 +4,62 @@ export default ({ kw }) => ({
   _extent_size: ($) => choice($.number_literal, $.preprocessor_name, $.identifier),
   _size_keyword: ($) => choice($._kw_size, $._kw_size_chars, $._kw_size_pixels),
   _width_by: ($) => seq(field("width", $.number_literal), $._kw_by),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline, tree-sitter-optimize/inline-keyword-owner
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline, tree-sitter-optimize/inline-keyword-owner
   _inner_chars_value: ($) => seq(kw("INNER-CHARS"), field("inner_chars", $.number_literal)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _key_section: ($) => seq(kw("SECTION"), field("section", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _key_value: ($) => seq($._kw_value, field("value", $._expression)),
   _for_tenant: ($) => seq($._kw_for, kw("TENANT"), field("tenant", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _table_handle_value: ($) => seq($._kw_table_handle, field("table_handle", $.identifier)),
   _set_update_record_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("record", $._qualified_identifier),
       optional($._except_fields),
       optional($.frame_phrase),
     ),
   _alignment: ($) => choice(kw("COLON-ALIGNED"), kw("LEFT-ALIGNED"), kw("RIGHT-ALIGNED")),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _class_type: ($) => seq(optional($._kw_class), field("type", $._type_or_string)),
   _as_like: ($) =>
     choice(
       seq($._kw_as, $._class_type),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_like, field("like", $._qualified_identifier)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _as_type_name_phrase: ($) => seq($._kw_as, field("type", $._type_name)),
   _input_field: ($) => choice($._qualified_identifier, $.object_access, $.array_access),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _frame_browse_selector: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
       seq(kw("FRAME", { offset: 4 }), field("frame", $._frame_name)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_browse, field("browse", $.__widget_name)),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _in_widget_pool: ($) =>
     seq(
       $._kw_in,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("WIDGET-POOL"),
       field(
         "pool",
-        // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+        // eslint-disable-next-line tree-sitter-optimize/shared-choice
         choice($.identifier, $.string_literal),
       ),
     ),
   _handle_in_widget_pool: ($) =>
     seq(field("handle", $._identifier_or_array_access), optional($._in_widget_pool)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _except_fields: ($) => seq($._kw_except, $._except_field_names),
   _field_names: ($) => seq($._qualified_identifier, optional(seq(optional(","), $._field_names))),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _query_name_phrase: ($) => seq($._kw_query, field("query", $.identifier)),
   _field_references: ($) =>
     prec.right(seq(field("field", $._qualified_identifier), optional($._field_references))),
@@ -82,7 +82,7 @@ export default ({ kw }) => ({
     seq(field("array", $._qualified_identifier), "[", field("index", $._array_subscript), "]"),
   _import_export_except_names: ($) =>
     prec.right(seq($._qualified_identifier, optional($._import_export_except_names))),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _initial_phrase: ($) => seq(kw("INITIAL", { offset: 4 }), field("initial", $._initial_value)),
   _block_opener: ($) => choice(alias($._colon, ":"), alias($._terminator_dot, ".")),
   _frame_name: ($) =>
@@ -98,7 +98,7 @@ export default ({ kw }) => ({
   _format_phrases: ($) => prec.right(seq($.format_phrase, optional($._format_phrases))),
   _text_fields: ($) =>
     prec.right(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         field("field", $._qualified_identifier),
         optional($.format_phrase),
@@ -108,23 +108,23 @@ export default ({ kw }) => ({
   _selection_after_for: ($) =>
     choice(seq($.preselect_phrase, optional($.query_tuning_phrase)), $.query_tuning_phrase),
   _index_prefix: ($) => seq("[", field("index", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
   _parenthesized_value: ($) => seq($._parenthesized_expression_prefix, ")"),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _map_phrase: ($) =>
     choice(
       seq($._kw_map, field("map", $._identifier_or_string_literal)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-MAP"), $.no_map),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
+  // eslint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
   _aliased_menu_item: ($) => alias($._menu_item, $.menu_item),
   _menu_item: ($) =>
     seq(
       $._kw_menu_item,
       field("name", $.identifier),
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat(
         choice(
           $._aggregate_label_phrase,
@@ -137,45 +137,45 @@ export default ({ kw }) => ({
     ),
 
   _menu_submenu: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       $._kw_sub_menu,
       field("name", $.identifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("DISABLED"), $.disabled)),
       optional($._aggregate_label_phrase),
     ),
   _frame_browse_menu_widget: ($) =>
     choice(
       $._frame_browse_selector,
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-choice
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-choice
       seq(choice($._kw_menu, $._kw_sub_menu), field("menu", $.__widget_name)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/sequence-subset, tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline, tree-sitter-optimize/inline-keyword-owner
+  // eslint-disable-next-line tree-sitter-optimize/sequence-subset, tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline, tree-sitter-optimize/inline-keyword-owner
   _frame_identifier_phrase: ($) => seq(kw("FRAME", { offset: 4 }), field("frame", $._frame_name)),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   _color_font_option: ($) =>
     prec(
       "color_font_value",
       choice(
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_bgcolor, field("bgcolor", $._expression)),
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_dcolor, field("dcolor", $._expression)),
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_fgcolor, field("fgcolor", $._expression)),
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_font, field("font", $._expression)),
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_pfcolor, field("pfcolor", $._expression)),
       ),
     ),
   _record_or_parenthesized_record: ($) =>
     choice($._qualified_identifier, seq($.__record_operand_opener, ")")),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __record_operand_opener: ($) => seq("(", $._qualified_identifier),
   _define_private_prefix: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+    // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
     seq($._kw_define, optional(alias(kw("PRIVATE"), $.access_modifier))),
   _new_global_shared_modifier: ($) =>
     seq(
@@ -185,48 +185,48 @@ export default ({ kw }) => ({
     ),
   _define_scope_prefix: ($) => seq($._kw_define, optional($._definition_scope_modifier)),
   _define_buffer_query_prefix: ($) => seq($._kw_define, optional($._buffer_query_modifier)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _definition_scope_modifier: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias($._kw_new, $.new_modifier), alias(kw("SHARED"), $.scope_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SHARED"), $.scope_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PRIVATE"), $.access_modifier),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
   _buffer_query_modifier: ($) =>
     choice(
       $._definition_scope_modifier,
       alias(kw("PROTECTED"), $.access_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("STATIC"), $.static_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias(kw("PRIVATE"), $.access_modifier), alias(kw("STATIC"), $.static_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias(kw("PROTECTED"), $.access_modifier), alias(kw("STATIC"), $.static_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias(kw("STATIC"), $.static_modifier), alias(kw("PRIVATE"), $.access_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias(kw("STATIC"), $.static_modifier), alias(kw("PROTECTED"), $.access_modifier)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
   _serialization_modifier: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SERIALIZABLE"), $.serialization_modifier),
       alias(kw("NON-SERIALIZABLE"), $.serialization_modifier),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
   _member_access_modifier: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PRIVATE"), $.access_modifier),
       alias(kw("PACKAGE-PRIVATE"), $.access_modifier),
       alias(kw("PROTECTED"), $.access_modifier),
       alias(kw("PACKAGE-PROTECTED"), $.access_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PUBLIC"), $.access_modifier),
     ),
 
@@ -239,7 +239,7 @@ export default ({ kw }) => ({
     seq(choice($._kw_stream, $._kw_stream_handle), field("stream", $.identifier)),
   _input_stream_prefix: ($) => seq($._kw_input, optional($._stream_phrase)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _dos_unix_command: ($) =>
     choice(
       field("command_token", $._qualified_identifier),
@@ -268,7 +268,7 @@ export default ({ kw }) => ({
 
   _loop_phrase: ($) =>
     seq(field("variable", choice($.identifier, $.macro_concatenated_name)), $._loop_phrase_tail),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _loop_phrase_tail: ($) =>
     seq(
       "=",
@@ -278,7 +278,7 @@ export default ({ kw }) => ({
       optional(seq($._kw_by, field("step", $._expression))),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
   _collate_body: ($) => seq($.__collate_prefix, ")"),
   __collate_prefix: ($) =>
     seq(
@@ -290,7 +290,7 @@ export default ({ kw }) => ({
       optional(seq(",", field("collation", $._expression))),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _block_option: ($) =>
     choice(
       $.stop_after_phrase,
@@ -307,7 +307,7 @@ export default ({ kw }) => ({
 
   _convert_options: ($) => prec.right(seq($._convert_option, optional($._convert_options))),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _convert_option: ($) =>
     choice(
       seq($._kw_target, field("target", $._text_operand)),
@@ -316,50 +316,50 @@ export default ({ kw }) => ({
 
   _text_operand: ($) => choice($.string_literal, $._identifier_or_access_or_call),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _echo_phrase: ($) => choice(alias(kw("ECHO"), $.echo), alias(kw("NO-ECHO"), $.no_echo)),
 
   _lob_dir_phrase: ($) =>
     seq(kw("LOB-DIR"), field("directory", choice($.preprocessor_name, $._value_expression))),
 
   _skip_phrase: ($) => prec.right(choice(seq($.__skip_parenthesized_prefix, ")"), $._kw_skip)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __skip_parenthesized_prefix: ($) => seq($._kw_skip, "(", field("skip", $._expression)),
 
   _space_phrase: ($) => prec.right(choice(seq($.__space_parenthesized_prefix, ")"), $._kw_space)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __space_parenthesized_prefix: ($) => seq($._kw_space, "(", field("space", $._expression)),
 
   _table_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("name", $.identifier),
       optional(alias($._kw_no_undo, $.no_undo)),
       optional($._table_body_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
   _table_body_tail: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
-        // oxlint-disable-next-line tree-sitter-optimize/recurse
+        // eslint-disable-next-line tree-sitter-optimize/recurse
         repeat1(
           choice(
-            // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
             seq(kw("NAMESPACE-URI"), field("namespace_uri", $.string_literal)),
-            // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
             seq(kw("NAMESPACE-PREFIX"), field("namespace_prefix", $.string_literal)),
-            // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
             seq(kw("XML-NODE-NAME"), field("node", $.string_literal)),
             $.__temp_table_serialize_name_phrase,
-            // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+            // eslint-disable-next-line tree-sitter-optimize/shared-sequence
             seq($._kw_xml_node_type, field("xml_node_type", $.string_literal)),
           ),
         ),
         optional(alias(kw("REFERENCE-ONLY"), $.reference_only)),
         optional($._table_options),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(alias(kw("REFERENCE-ONLY"), $.reference_only), optional($._table_options)),
       $._table_options,
     ),
@@ -376,7 +376,7 @@ export default ({ kw }) => ({
         optional($._table_options),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _table_field_type: ($) =>
     choice(
       $._as_type_name_phrase,
@@ -385,7 +385,7 @@ export default ({ kw }) => ({
     ),
   _table_field: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("FIELDS", { alias: "FIELD", offset: 5 }),
       field("name", $.identifier),
       $._table_field_type,
@@ -418,7 +418,7 @@ export default ({ kw }) => ({
           alias($.__operator_name, $.identifier),
         ),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+      // eslint-disable-next-line tree-sitter-optimize/shared-choice
       optional(seq(choice($._kw_as, $._kw_is), optional($.__temp_table_index_modifiers))),
       $.__temp_table_index_fields,
     ),
@@ -426,28 +426,28 @@ export default ({ kw }) => ({
     prec.right(seq($.__temp_table_index_modifier, optional($.__temp_table_index_modifiers))),
 
   _dataset_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("name", $.identifier),
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat(
         choice(
           seq(kw("NAMESPACE-URI"), field("namespace_uri", $._expression)),
           seq(kw("NAMESPACE-PREFIX"), field("namespace_prefix", $._expression)),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           seq(kw("XML-NODE-NAME"), field("xml_node_name", $._expression)),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           seq(kw("SERIALIZE-NAME"), field("serialize_name", $._expression)),
           seq($._kw_xml_node_type, field("xml_node_type", $._expression)),
         ),
       ),
       optional($.__dataset_body_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __dataset_body_tail: ($) =>
     choice(
       seq(
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         alias(kw("SERIALIZE-HIDDEN"), $.serialize_hidden),
         optional($.__dataset_body_after_serialize_hidden),
       ),
@@ -482,14 +482,14 @@ export default ({ kw }) => ({
         optional($.__dataset_parent_id_relations),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __dataset_for_phrase: ($) => seq($._kw_for, $.__dataset_for_table_head),
-  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
+  // eslint-disable-next-line tree-sitter-optimize/left-recursive-list
   __dataset_for_table_head: ($) =>
     seq(field("table", $.identifier), optional(seq(",", $.__dataset_for_table_head))),
 
   _event_tail: ($) => seq(kw("EVENT"), $._event_body, $._terminator),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _event_body: ($) =>
     seq(field("name", $.identifier), optional(alias($.__event_signature, $.signature))),
 
@@ -502,7 +502,7 @@ export default ({ kw }) => ({
         alias(kw("UNBUFFERED"), $.unbuffered),
         optional(alias($._convert_phrase, $.convert_phrase)),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+      // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
       alias($._convert_phrase, $.convert_phrase),
     ),
   _map_unbuffered_convert_tail: ($) =>
@@ -513,11 +513,11 @@ export default ({ kw }) => ({
       $._map_unbuffered_convert_tail,
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _aggregate_label_phrase: ($) => seq($._kw_label, field("label", $.string_literal)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _initial_value: ($) => choice($._expression, seq($._array_initializer_prefix, "]")),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+  // eslint-disable-next-line tree-sitter-optimize/shared-choice
   _parameter_direction: ($) => choice($._kw_input, $._kw_output, $._kw_input_output),
 
   _alert_box_options: ($) =>
@@ -527,12 +527,12 @@ export default ({ kw }) => ({
     ),
   _alert_box_after_type: ($) =>
     choice(seq($._alert_buttons_phrase, optional($._alert_box_title)), $._alert_box_title),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _alert_box_title: ($) => seq($._kw_title, field("title", $._alert_box_title_value)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _alert_box_title_value: ($) =>
     choice($._text_operand, alias($._alert_box_title_concatenation, $.binary_expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-precedence-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-precedence-sequence-inline
   _alert_box_title_concatenation: ($) =>
     prec.right(
       "alert_title",
@@ -547,7 +547,7 @@ export default ({ kw }) => ({
       $._kw_error,
       kw("WARNING"),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _alert_buttons_phrase: ($) =>
     seq(
       kw("BUTTONS", { alias: "BUTTON", offset: 6 }),
@@ -566,27 +566,27 @@ export default ({ kw }) => ({
       ),
     ),
   __unquoted_format: ($) => token(/[0-9]+(?:\/[0-9]+)+/),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline
   _tooltip_phrase: ($) => seq($._kw_tooltip, field("tooltip", $._expression)),
   _lock_option: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SHARE-LOCK"), $.share_lock),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("EXCLUSIVE-LOCK"), $.exclusive_lock),
       alias(kw("NO-LOCK"), $.no_lock),
     ),
   _on_action_tail: ($) => seq(",", $._on_phrase_action),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _on_phrase_action: ($) => choice($._undo_lnr_target, $._on_phrase_return),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-shared-choice-inline
   _undo_lnr_target: ($) =>
     choice(
       seq($._kw_leave, optional(field("leave_label", alias($._label_identifier, $.identifier)))),
       seq($._kw_next, optional(field("next_label", alias($._label_identifier, $.identifier)))),
       seq(kw("RETRY"), optional(field("retry_label", alias($._label_identifier, $.identifier)))),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _on_phrase_return: ($) =>
     seq(
       $._kw_return,
@@ -594,69 +594,69 @@ export default ({ kw }) => ({
         choice($.__return_error_clause, $._kw_no_apply, field("return_value", $._expression)),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __return_error_clause: ($) => seq($._kw_error, optional(field("error_value", $._expression))),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/shared-keyword-field-inline
   _when_phrase: ($) => seq($._kw_when, field("when", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _equals_value: ($) => seq("=", field("value", $._expression)),
   _close_equals_value: ($) => seq(")", $._equals_value),
   _status: ($) => seq(field("status_var", $._qualified_identifier), "=", kw("PROC-STATUS")),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _position_length: ($) => seq(field("position", $._expression), optional($._comma_length)),
   _comma_position_length: ($) => seq(",", $._position_length),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _comma_length: ($) => seq(",", field("length", $._expression)),
   _method_header: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat($._method_modifier_no_abstract),
       $._method_definition_signature,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
   _method_definition_signature: ($) =>
     seq(
       $._method_return_type,
       field("name", $.identifier),
       alias($._method_parameters, $.parameters),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-closing-delimiter-inline
   _closed_body: ($) => seq($.body, $._kw_end),
   _compound_body: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat($._statement),
       $._kw_end,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-precedence-sequence-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-precedence-sequence-inline
   _display_space_phrase: ($) =>
     prec.left(
       seq($._kw_space, optional(field("space", seq($._parenthesized_expression_prefix, ")")))),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _list_items_phrase: ($) => seq($._kw_list_items, field("items", $._list_item_values)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
   _list_item_pairs_phrase: ($) => seq($._kw_list_item_pairs, field("pairs", $._list_item_pairs)),
-  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
+  // eslint-disable-next-line tree-sitter-optimize/left-recursive-list
   _list_item_values: ($) => seq($._expression, optional(seq(",", $._list_item_values))),
   _list_item_pairs: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/shared-comma-field
+      // eslint-disable-next-line tree-sitter-optimize/shared-comma-field
       seq(field("label", $._expression), ",", field("value", $._expression)),
       optional(seq(",", $._list_item_pairs)),
     ),
   _scrollbar_option: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SCROLLBAR-HORIZONTAL"), $.scrollbar_horizontal),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SCROLLBAR-VERTICAL"), $.scrollbar_vertical),
     ),
   _extent_phrase: ($) =>
     seq(
       $._kw_extent,
       optional(
-        // oxlint-disable-next-line tree-sitter-optimize/choice-subset
+        // eslint-disable-next-line tree-sitter-optimize/choice-subset
         field("size", choice($.number_literal, $.preprocessor_name, $.identifier, $.null_literal)),
       ),
     ),

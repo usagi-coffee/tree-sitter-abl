@@ -1,17 +1,4 @@
 {
-  "lsp": {
-    "oxlint": {
-      "initialization_options": {
-        "settings": {
-          "configPath": null,
-          "run": "onType",
-          "disableNestedConfig": false,
-          "fixKind": "safe_fix",
-          "unusedDisableDirectives": "deny"
-        }
-      }
-    }
-  },
   "languages": {
     "CSS": {
       "format_on_save": "on",
@@ -80,9 +67,6 @@
             "command": "bun",
             "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
           }
-        },
-        {
-          "code_action": "source.fixAll.oxc"
         }
       ]
     },

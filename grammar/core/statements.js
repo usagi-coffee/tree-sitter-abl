@@ -1,11 +1,11 @@
 // Just an aggregator of statements
 
 export default ({ kw }) => ({
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   _statement: ($) =>
     choice(
       // Special
-      // oxlint-disable-next-line tree-sitter-optimize/forwarded-alias-reuse
+      // eslint-disable-next-line tree-sitter-optimize/forwarded-alias-reuse
       alias($.include_statement, $.include_file_reference),
       $.global_define_preprocessor_directive,
       $.scoped_define_preprocessor_directive,

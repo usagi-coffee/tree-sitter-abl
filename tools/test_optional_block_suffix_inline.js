@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseSequence } from "../lint/index.js";
 
 const use = "$.__canvas_body";
 const suffix = "seq(optional($._decorations), optional($.__canvas_grid), $.contents)";
@@ -22,7 +22,7 @@ const fixture = (name, code = modular, filename = join(directory, "syntax", "can
   cwd: directory,
   filename,
 });
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-sequence";
 const message = /has one direct trailing use.*Try adding .* to grammar\.inline/;
 
 try {

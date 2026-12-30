@@ -1,21 +1,21 @@
 export default ({ kw }) => ({
   interface_definition: ($) => seq($.__interface_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __interface_prefix: ($) => seq($._kw_interface, $.__interface_body),
 
   __interface_body: ($) =>
     seq(
       field("name", $._type_name),
       optional(
-        // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+        // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
         seq($._kw_inherits, field("super", $._type_name), optional($.__interface_inherits_tail)),
       ),
       $.__interface_compound_body,
     ),
   __interface_compound_body: ($) =>
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+      // eslint-disable-next-line tree-sitter-optimize/shared-choice
       choice(alias($._colon, ":"), $._terminator_dot),
       optional($.__interface_body_items),
       $._kw_end,
@@ -49,10 +49,10 @@ export default ({ kw }) => ({
     ),
 
   __interface_temp_table: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/optional-body-extraction
+    // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction
     seq(
       $._kw_define,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("TEMP-TABLE"),
       $._table_body,
       optional($._temp_table_items),
@@ -64,7 +64,7 @@ export default ({ kw }) => ({
   __interface_event: ($) =>
     seq(
       $._kw_define,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("PUBLIC"), $.access_modifier)),
       $._event_tail,
     ),

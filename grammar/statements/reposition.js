@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   reposition_statement: ($) => seq($.__reposition_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/inline-keyword-owner
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/inline-keyword-owner
   __reposition_prefix: ($) => seq(kw("REPOSITION"), $.__reposition_body),
   __reposition_body: ($) =>
     seq(
@@ -10,7 +10,7 @@ export default ({ kw }) => ({
         seq(
           $._kw_to,
           choice(
-            // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction, tree-sitter-optimize/list-head-extraction
+            // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction, tree-sitter-optimize/list-head-extraction
             seq(
               $._kw_rowid,
               field("rowid", $._expression),
@@ -18,7 +18,7 @@ export default ({ kw }) => ({
               optional($.__reposition_tenant_no_error_tail),
             ),
             seq($._kw_recid, field("recid", $._expression), optional($.__no_error)),
-            // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+            // eslint-disable-next-line tree-sitter-optimize/shared-sequence
             seq($._kw_row, field("row", $._expression)),
           ),
         ),
@@ -31,7 +31,7 @@ export default ({ kw }) => ({
     ),
   __reposition_rowid_tail: ($) =>
     seq(",", field("rowid", $._expression), optional($.__reposition_rowid_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
   __reposition_tenant_no_error_tail: ($) =>
     choice(seq($._for_tenant, optional($.__no_error)), $.__no_error),
 });

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseListChoiceArm } from "../oxlint/rules/single-use-list-choice-arm.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseListChoiceArm } from "../lint/rules/single-use-list-choice-arm.js";
 
 const rules = (choice = "choice($._compact, $._expanded)", branch = "$._guard") => `
   document: ($) => seq("emit", $._parameters, ";"),
@@ -88,7 +88,7 @@ try {
         standalone(
           rules().replace(
             "  _expanded:",
-            "  // oxlint-disable-next-line rule-to-test/single-use-list-choice-arm\n  _expanded:",
+            "  // eslint-disable-next-line rule-to-test/single-use-list-choice-arm\n  _expanded:",
           ),
         ),
       ),

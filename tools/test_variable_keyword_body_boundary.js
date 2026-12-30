@@ -1,8 +1,8 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { variableKeywordBodyBoundary } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { variableKeywordBodyBoundary } from "../lint/index.js";
 
 const id = "variable-keyword-body-boundary";
-const suppression = `// oxlint-disable-next-line rule-to-test/${id}`;
+const suppression = `// eslint-disable-next-line rule-to-test/${id}`;
 const keyword = 'kw("VARIABLE", { offset: 3 })';
 const modifier = "optional($.__variable_modifier)";
 const body = "$.__variable_body";

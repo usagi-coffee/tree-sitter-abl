@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   accumulate_statement: ($) => seq($.__accumulate_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __accumulate_prefix: ($) => seq(kw("ACCUMULATE"), $.__accumulate_items),
 
   __accumulate_items: ($) =>
@@ -11,7 +11,7 @@ export default ({ kw }) => ({
     seq(
       field("target", $._expression),
       "(",
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat1($.aggregate_phrase),
       ")",
     ),

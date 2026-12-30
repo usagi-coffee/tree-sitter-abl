@@ -102,9 +102,7 @@ function matchesAssembly(source, fragments, uses) {
 function hasMeasuredCatchAssembly(context, catchFile) {
   try {
     const source = readFileSync(catchFile, "utf8");
-    const directives = source.matchAll(
-      /\b(?:oxlint|eslint)-disable(?:-next-line|-line)?\b([^\r\n*]*)/g,
-    );
+    const directives = source.matchAll(/\beslint-disable(?:-next-line|-line)?\b([^\r\n*]*)/g);
     if (
       tokens(source).join(" ") !== catchSource ||
       [...directives].some(([, value]) => directiveTargetsRule({ value }, context.id))

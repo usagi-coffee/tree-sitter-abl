@@ -2,13 +2,13 @@ export default ({ kw }) => ({
   run_statement: ($) => seq($._kw_run, $.__run_body, $._no_error_terminator),
 
   __run_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("procedure", $._run_target),
       optional($.__run_persistence),
       optional($.__run_body_after_persistence),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
   __run_body_after_persistence: ($) =>
     choice(
       seq(alias($.__run_in_phrase, $.in_phrase), optional($.__run_body_after_in)),
@@ -38,7 +38,7 @@ export default ({ kw }) => ({
   // the compiler, but only as a name it then fails to resolve, and reading a
   // bare trailing name here would swallow whatever follows.
   __run_surplus_tail: ($) => seq(choice($.arguments, ")"), optional($.__run_surplus_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
   __run_persistence: ($) =>
     choice(
       alias(
@@ -50,7 +50,7 @@ export default ({ kw }) => ({
     ),
   __run_persistence_set_tail: ($) => seq($._kw_set, field("handle", $.__display_base_field)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
   _run_target: ($) =>
     choice(
       $._aliased_value_expression,
@@ -91,9 +91,9 @@ export default ({ kw }) => ({
   __run_on_server: ($) => seq($._kw_on, $._kw_server, field("server", $._expression)),
 
   __run_asynchronous: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(kw("ASYNCHRONOUS"), optional($.__run_persistence_set_tail), optional($.__run_event_choice)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __run_event_choice: ($) =>
     choice(
       seq(kw("EVENT-PROCEDURE"), $.__run_event_procedure_tail),
@@ -103,10 +103,10 @@ export default ({ kw }) => ({
         optional(seq(kw("EVENT-HANDLER-CONTEXT"), field("context", $.__run_context_value))),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __run_event_procedure_tail: ($) =>
     seq(field("event_procedure", $._expression), optional($.__run_in_phrase)),
-  // oxlint-disable-next-line tree-sitter-optimize/choice-subset
+  // eslint-disable-next-line tree-sitter-optimize/choice-subset
   __run_context_value: ($) =>
     choice(
       $.dynamic_function_call,

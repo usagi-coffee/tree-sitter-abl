@@ -5,9 +5,9 @@ export default ({ kw }) => ({
     seq($.__system_dialog_prefix, $.__system_dialog_color_body, $._terminator),
 
   __system_dialog_color_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/keyword-reuse
+      // eslint-disable-next-line tree-sitter-optimize/keyword-reuse
       kw("COLOR"),
       field("color", $._expression),
       optional(alias($.__system_dialog_update_phrase, $.update_phrase)),
@@ -21,7 +21,7 @@ export default ({ kw }) => ({
     seq(
       $._kw_font,
       field("font", $._expression),
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat(
         choice(
           alias(kw("ANSI-ONLY"), $.ansi_only),
@@ -62,7 +62,7 @@ export default ({ kw }) => ({
     seq(
       kw("GET-FILE"),
       field("variable", $.identifier),
-      // oxlint-disable-next-line tree-sitter-optimize/recurse
+      // eslint-disable-next-line tree-sitter-optimize/recurse
       repeat(
         choice(
           alias($.__system_dialog_filters, $.filters_phrase),
@@ -86,16 +86,16 @@ export default ({ kw }) => ({
   __system_dialog_printer_setup_body: ($) =>
     seq(kw("PRINTER-SETUP"), optional($.__system_dialog_printer_setup_options)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/recursive-choice-item-extraction
+  // eslint-disable-next-line tree-sitter-optimize/recursive-choice-item-extraction
   __system_dialog_printer_setup_options: ($) =>
     prec.right(
       seq(
         choice(
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           seq(kw("NUM-COPIES"), field("copies", $._expression)),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("LANDSCAPE"), $.landscape),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("PORTRAIT"), $.portrait),
           $.__system_dialog_window_option,
         ),
@@ -110,22 +110,22 @@ export default ({ kw }) => ({
       optional(alias($.__system_dialog_initial_filter_phrase, $.initial_filter_phrase)),
     ),
   __system_dialog_window_option: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+    // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
     choice(alias($.__system_dialog_update_phrase, $.update_phrase), $.in_window_phrase),
   __system_dialog_initial_dir_option: ($) =>
     seq(kw("INITIAL-DIR"), field("initial_dir", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence
   __system_dialog_title_option: ($) => seq($._kw_title, field("title", $._expression)),
   __system_dialog_update_phrase: ($) => seq($._kw_update, field("update", $.identifier)),
   __system_dialog_initial_filter_phrase: ($) =>
     seq(kw("INITIAL-FILTER"), field("initial", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __system_dialog_filters_pairs: ($) =>
     seq(
       $.__system_dialog_filter_pair,
       optional(seq(optional(","), $.__system_dialog_filters_pairs)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __system_dialog_filter_pair: ($) =>
     seq(field("name", $._expression), field("spec", $._expression)),
 });

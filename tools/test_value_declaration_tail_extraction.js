@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { valueDeclarationTailExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { valueDeclarationTailExtraction } from "../lint/index.js";
 
 const ruleId = "value-declaration-tail-extraction";
 const name = "__trigger_procedure_value_body";
@@ -105,7 +105,7 @@ try {
         (part) =>
           fixture(
             `suppression at ${part}`,
-            before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${ruleId}\n${part}`),
+            before.replace(part, `\n// eslint-disable-next-line rule-to-test/${ruleId}\n${part}`),
           ),
       ),
     ],

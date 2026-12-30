@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sqlDeclareCursorKeywordBody } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sqlDeclareCursorKeywordBody } from "../lint/index.js";
 
 const ruleId = "sql-declare-cursor-keyword-body";
 const keyword = 'kw("DECLARE")';
@@ -32,7 +32,7 @@ const after = before
   );
 const append = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (source, line, rule) =>
-  source.replace(line, `// oxlint-disable-next-line ${rule}\n  ${line}`);
+  source.replace(line, `// eslint-disable-next-line ${rule}\n  ${line}`);
 const suppression = "rule-to-test/" + ruleId;
 const message = /moving the required DECLARE keyword into the existing private cursor body/;
 const coreDispatch =
@@ -97,7 +97,7 @@ try {
         "keyword suppression",
         before.replace(
           `seq(${keyword},`,
-          `seq(\n    // oxlint-disable-next-line ${suppression}\n    ${keyword},`,
+          `seq(\n    // eslint-disable-next-line ${suppression}\n    ${keyword},`,
         ),
       ),
     ],

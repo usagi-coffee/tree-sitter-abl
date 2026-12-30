@@ -4,7 +4,7 @@ export default ({ kw }) => ({
   __seek_prefix: ($) =>
     seq($._kw_seek, $.__seek_stream, $._kw_to, choice($._kw_end, $._expression)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __seek_stream: ($) => choice($._kw_input, $._kw_output, $._stream_phrase),
 
   seek_expression: ($) => seq($.__seek_expression_body, ")"),

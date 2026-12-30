@@ -297,7 +297,7 @@ export default grammar({
         ),
       include_file_reference: ($) => $.__include_file_reference,
       __include_file_reference: ($) => seq($.__include_file_opener, "}", optional(".")),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+      // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
       __include_file_opener: ($) =>
         seq(
           "{",
@@ -337,7 +337,7 @@ export default grammar({
           field("value", $._include_argument_value),
         ),
       __include_argument_name: ($) => token(/[A-Za-z0-9_\-.&#%$!]+/),
-      // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+      // eslint-disable-next-line tree-sitter-optimize/body-extraction
       _include_argument_value: ($) =>
         choice(
           $.function_call,
@@ -359,7 +359,7 @@ export default grammar({
           $.argument_reference,
           alias($.__include_operator_argument, $.comparison_operator),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/token-packing
+      // eslint-disable-next-line tree-sitter-optimize/token-packing
       __include_operator_argument: ($) => choice("<>", ">=", "<=", "=", ">", "<"),
 
       // Preprocessor
@@ -484,15 +484,15 @@ export default grammar({
         seq(
           // The external opener signals value contexts; the internal opener
           // preserves contextual lexing of macro-prefixed include paths and names.
-          // oxlint-disable-next-line tree-sitter-optimize/choice-product-extraction
+          // eslint-disable-next-line tree-sitter-optimize/choice-product-extraction
           choice(seq("{", "&"), $._preprocessor_start),
           // {&2 = "default"} defaults positional include argument 2 when
           // the caller omits it; {&NAME} refers to a named one.
-          // oxlint-disable-next-line tree-sitter-optimize/shared-choice, tree-sitter-optimize/alternative-extraction, tree-sitter-optimize/choice-product-extraction
+          // eslint-disable-next-line tree-sitter-optimize/shared-choice, tree-sitter-optimize/alternative-extraction, tree-sitter-optimize/choice-product-extraction
           choice($.identifier, $.number_literal, alias($._numeric_identifier, $.identifier)),
           optional(seq("=", field("value", $.__preprocessor_name_value))),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-dispatcher-boundary
+      // eslint-disable-next-line tree-sitter-optimize/inline-dispatcher-boundary
       __preprocessor_name_value: ($) =>
         choice(
           $._qualified_identifier,
@@ -527,11 +527,11 @@ export default grammar({
 
       // Types
       generic_type: ($) => seq($.__generic_type_prefix, ">"),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+      // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
       __generic_type_prefix: ($) =>
-        // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+        // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
         seq($._simple_type_name, "<", $._generic_type_arguments),
-      // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/tail-extraction
       _generic_type_arguments_tail: ($) => seq(",", $._generic_type_arguments),
       _generic_type_arguments: ($) => seq($._type_name, optional($._generic_type_arguments_tail)),
       _simple_type_name: ($) =>
@@ -557,22 +557,22 @@ export default grammar({
       // TODO: Support marker identifiers in ASSIGN and compound/parenthesized
       // expressions without broadening expression states; preserve assignment
       // boundaries such as ASSIGN x = Buffer y = 1.
-      // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/shared-keyword-alias-choice-inline
       _bare_marker_identifier: ($) =>
         choice(alias($._kw_buffer, $.identifier), alias($._kw_table_handle, $.identifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
       _identifier_or_array_access: ($) => choice($._qualified_identifier, $.array_access),
-      // oxlint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
       _identifier_or_access: ($) =>
         choice($._qualified_identifier, $.array_access, $.object_access),
-      // oxlint-disable-next-line tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/inline-mixed-symbol-choice-boundary
       _identifier_or_access_or_call: ($) => choice($._identifier_or_access, $.function_call),
       macro_concatenated_name: ($) => token(MACRO_CONCATENATED_NAME),
 
       _widgets: ($) =>
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         prec.right(alias(choice(...WIDGETS, kw("FRAME", { offset: 4 })), $.identifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/choice-subset
+      // eslint-disable-next-line tree-sitter-optimize/choice-subset
       _events: ($) =>
         choice(
           $.identifier,
@@ -588,9 +588,9 @@ export default grammar({
         ),
 
       // Operators
-      // oxlint-disable-next-line tree-sitter-optimize/choice-subset
+      // eslint-disable-next-line tree-sitter-optimize/choice-subset
       assignment_operator: ($) => choice("=", "+=", "-=", "*=", "/="),
-      // oxlint-disable-next-line tree-sitter-optimize/contextual-keyword-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/contextual-keyword-choice-boundary
       _logical_operator: ($) => choice($._kw_and, $._kw_or),
       _comparison_operator: ($) => choice("=", ...COMPARISON_OPERATORS),
 
@@ -619,9 +619,9 @@ export default grammar({
           ),
         ),
 
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/single-use-field-choice
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/single-use-field-choice
       _assignment_value: ($) => choice($.array_initializer, $._expression),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
       _assignable: ($) =>
         choice(
           $.object_access,
@@ -636,16 +636,16 @@ export default grammar({
 
       // Expressions
       parenthesized_expression: ($) => seq($._parenthesized_expression_prefix, ")"),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
       _parenthesized_expression_prefix: ($) => seq("(", $._expression),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-recursion
+      // eslint-disable-next-line tree-sitter-optimize/shared-recursion
       _expressions: ($) => seq($._expression, optional(seq(",", $._expressions))),
       unary_expression: ($) =>
         choice(
           prec("unary", seq($.__unary_sign, $._expression)),
           prec("not", seq($._kw_not, $._expression)),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+      // eslint-disable-next-line tree-sitter-optimize/single-use-choice
       __unary_sign: ($) => choice("+", "-"),
       binary_expression: ($) => binary_expression($, $._expression, $._comparison_operator),
       // _statement_expression excludes `=` from comparison operators to disambiguate
@@ -653,7 +653,7 @@ export default grammar({
       // parse as either assignment_statement or expression_statement (equality check).
       // By excluding `=` here, expression_statement cannot match `x = 5.`, forcing it
       // to parse as assignment_statement.
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/shared-symbol-alias-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/shared-symbol-alias-choice-inline
       _statement_expression: ($) =>
         choice(
           alias($.binary_expression_no_eq, $.binary_expression),
@@ -662,10 +662,10 @@ export default grammar({
         ),
       // excludes `=` to disambiguate assignment vs equality comparison at statement level.
       _comparison_operator_no_eq: ($) => choice(...COMPARISON_OPERATORS),
-      // oxlint-disable-next-line tree-sitter-optimize/infix-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/infix-choice-inline
       __multiplicative_operator: ($) => choice("*", "/", kw("MOD"), kw("MODULO")),
       // Preserve the binary form's precedence when its operator reduces separately.
-      // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+      // eslint-disable-next-line tree-sitter-optimize/shared-choice
       __additive_operator: ($) => prec("add", choice("+", "-")),
       // binary_expression without `=` comparison.
       // Keep additive tokens in the statement boundary so malformed macro comments
@@ -675,14 +675,14 @@ export default grammar({
           $,
           $._statement_expression,
           $._comparison_operator_no_eq,
-          // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+          // eslint-disable-next-line tree-sitter-optimize/shared-choice
           choice("+", "-"),
         ),
 
       // Accessors
       _object_access_plain_prefix: ($) =>
         field("left", choice($._object_access_plain_left, $._object_access_expression_left)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-mixed-symbol-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/inline-mixed-symbol-choice-boundary
       _object_access_plain_left: ($) =>
         choice(
           $._qualified_identifier,
@@ -691,14 +691,14 @@ export default grammar({
           $.preprocessor_name,
           $.scoped_name,
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+      // eslint-disable-next-line tree-sitter-optimize/body-extraction
       _object_access_widget_prefix: ($) =>
         prec(
           "object_widget_prefix",
           choice(
             seq(
               field("widget", alias($._widgets, $.identifier)),
-              // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+              // eslint-disable-next-line tree-sitter-optimize/shared-choice
               field("left", choice($._qualified_identifier, $.preprocessor_name)),
             ),
             seq(
@@ -714,17 +714,17 @@ export default grammar({
             field("name", $._qualified_identifier),
           ),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+      // eslint-disable-next-line tree-sitter-optimize/single-use-choice
       __object_access_handle_type: ($) =>
         choice(
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("TEMP-TABLE"), $.identifier),
           alias($._kw_buffer, $.identifier),
           alias($._kw_data_source, $.identifier),
           alias($._kw_stream, $.identifier),
         ),
       object_access: ($) => seq($._object_access_prefix, $._object_access_tail),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
       _object_access_prefix: ($) =>
         choice(
           $._object_access_widget_prefix,
@@ -752,7 +752,7 @@ export default grammar({
           field("right", alias($._identifier_immediate, $.identifier)),
           optional($.__qualified_name_tail),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/shared-symbol-alias-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline, tree-sitter-optimize/shared-symbol-alias-choice-inline
       _qualified_name_left: ($) =>
         choice(
           $.macro_concatenated_name,
@@ -768,23 +768,23 @@ export default grammar({
           field("right", alias($._identifier_immediate, $.identifier)),
           optional($.__nested_type_tail),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-field-choice, tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-field-choice, tree-sitter-optimize/single-use-shared-choice-inline
       _nested_type_left: ($) => choice($.qualified_name, $.identifier),
 
       // Array
       array_initializer: ($) => seq($._array_initializer_prefix, "]"),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
       _array_initializer_prefix: ($) => seq("[", optional($._expressions)),
 
       array_access: ($) => seq($.__array_access_prefix, "]"),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-field-choice-sequence
+      // eslint-disable-next-line tree-sitter-optimize/single-use-field-choice-sequence
       __array_access_prefix: ($) =>
         seq(
           field("array", choice($._qualified_identifier, $.object_access, $.scoped_name)),
           "[",
           field("index", $._array_subscript),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
       _array_subscript: ($) =>
         choice(
           $._expressions,
@@ -793,12 +793,12 @@ export default grammar({
 
       // Callables
       arguments: ($) => seq($.__arguments_prefix, ")"),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/non-empty-tail-extraction
       __arguments_prefix: ($) => seq("(", optional($.argument), optional($.__arguments_comma_tail)),
       // COM calls use empty comma-delimited slots for omitted positional arguments.
-      // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/tail-extraction
       __arguments_comma_tail: ($) =>
-        // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+        // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
         seq(",", optional($.argument), optional($.__arguments_comma_tail)),
       argument: ($) =>
         seq(
@@ -842,10 +842,10 @@ export default grammar({
           ),
           optional($.__argument_type_passing),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+      // eslint-disable-next-line tree-sitter-optimize/single-use-choice
       __argument_type_passing: ($) =>
         choice(
-          // oxlint-disable-next-line tree-sitter-optimize/sequence-subset
+          // eslint-disable-next-line tree-sitter-optimize/sequence-subset
           seq($._kw_as, field("type", $._type_name), optional($.__argument_passing)),
           $.__argument_passing,
         ),
@@ -854,11 +854,11 @@ export default grammar({
           kw("BY-REFERENCE"),
           kw("BY-VALUE"),
           kw("APPEND"),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           kw("BIND"),
         ),
       __argument_generic_type: ($) => seq($.__argument_generic_type_prefix, ">"),
-      // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/tail-extraction
       __argument_generic_type_prefix: ($) =>
         seq(
           choice(
@@ -928,7 +928,7 @@ export default grammar({
         ),
       __widget_qualified_name_separator: ($) => $._kw_in,
 
-      // oxlint-disable-next-line tree-sitter-optimize/inline-mixed-symbol-choice-boundary
+      // eslint-disable-next-line tree-sitter-optimize/inline-mixed-symbol-choice-boundary
       _window_handle: ($) =>
         choice(
           $._qualified_identifier,
@@ -944,7 +944,7 @@ export default grammar({
       identifier: ($) => token(/[_A-Za-z][A-Za-z0-9_\-&#%$!]*/),
 
       // Routine names accept initials and operators that remain illegal in data identifiers.
-      // oxlint-disable-next-line tree-sitter-optimize/shared-symbol-alias-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/shared-symbol-alias-choice-inline
       _routine_name: ($) =>
         choice(
           $.identifier,
@@ -983,7 +983,7 @@ export default grammar({
       _identifier_immediate: ($) => token.immediate(/[_A-Za-z][A-Za-z0-9_\-&#%$]*/),
       _alias_name: ($) => choice($.identifier, $.string_literal, $._value_expression),
       parenthesized_identifier: ($) => seq("(", $.identifier, ")"),
-      // oxlint-disable-next-line tree-sitter-optimize/recursive-choice-item-extraction
+      // eslint-disable-next-line tree-sitter-optimize/recursive-choice-item-extraction
       _object_access_tail: ($) =>
         seq(
           choice(
@@ -995,26 +995,26 @@ export default grammar({
           ),
           optional($._object_access_tail),
         ),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
       _object_access_separator: ($) => choice($._namecolon, token.immediate("?:")),
-      // oxlint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/contextual-scalar-name-boundary
+      // eslint-disable-next-line tree-sitter-optimize/choice-subset, tree-sitter-optimize/short-shared-category-name, tree-sitter-optimize/contextual-scalar-name-boundary
       _identifier_or_string_literal: ($) => choice($.identifier, $.string_literal),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-target-forwarding
+      // eslint-disable-next-line tree-sitter-optimize/inline-target-forwarding
       _identifier_or_string_literal_value: ($) => $._identifier_or_string_literal,
       _value_expression: ($) => seq($._value_expression_opener, ")"),
-      // oxlint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
+      // eslint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
       _aliased_value_expression: ($) => alias($._value_expression, $.value_expression),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
       _value_expression_opener: ($) => seq($._kw_value, "(", field("value", $._expression)),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-choice-inline
       _terminator: ($) => choice($._terminator_dot, ";", $._end_of_file),
-      // oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
+      // eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline
       _no_error_terminator: ($) => seq(optional($.__no_error), $._terminator),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       __no_error: ($) => alias(kw("NO-ERROR"), $.no_error),
 
       // Contains non-core statement-specific shared rules
-      // oxlint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
+      // eslint-disable-next-line tree-sitter-optimize/alias-forwarding-inline
       _if_preprocessor_statement: ($) =>
         alias($.if_preprocessor_directive_statement, $.if_preprocessor_directive),
       ...commonRules(ctx),

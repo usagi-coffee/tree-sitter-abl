@@ -30,7 +30,7 @@ export default ({ kw }) => ({
           $._kw_buffer,
           field("source_field", $._qualified_identifier),
           $._kw_to,
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           kw("FIELD"),
           field("target_field", $._qualified_identifier),
         ),

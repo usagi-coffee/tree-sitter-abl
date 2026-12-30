@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseChoiceSeparator } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseChoiceSeparator } from "../lint/index.js";
 
 const ruleId = "single-use-choice-separator";
 const outer = 'seq($._head, ";")';
@@ -81,7 +81,7 @@ try {
         "suppressed suggestion",
         standalone.replace(
           "  _mode:",
-          `  // oxlint-disable-next-line rule-to-test/${ruleId}\n  _mode:`,
+          `  // eslint-disable-next-line rule-to-test/${ruleId}\n  _mode:`,
         ),
       ),
       fixture("external metadata", modular.replaceAll("_mode", "_inlined_mode"), modulePath),

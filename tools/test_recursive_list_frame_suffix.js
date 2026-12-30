@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { recursiveListFrameSuffix } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { recursiveListFrameSuffix } from "../lint/index.js";
 
 const ruleId = "recursive-list-frame-suffix";
 const owner = "__color_tail";
@@ -98,7 +98,7 @@ try {
       ...[`${owner}:`, `${list}:`, frame].map((part) =>
         fixture(
           `rule disabled at ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${ruleId}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${ruleId}\n${part}`),
         ),
       ),
     ],
@@ -109,7 +109,7 @@ try {
           "unrelated suppression",
           before.replace(
             frame,
-            `// oxlint-disable-next-line rule-to-test/selector-frame-suffix\n${frame}`,
+            `// eslint-disable-next-line rule-to-test/selector-frame-suffix\n${frame}`,
           ),
         ),
         errors: [warning],

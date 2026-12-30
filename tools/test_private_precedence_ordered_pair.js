@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { privatePrecedenceOrderedPairInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { privatePrecedenceOrderedPairInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-private-precedence-pair-"));
 const ordered = "choice(seq($.opening_clause, optional($._closing_clause)), $._closing_clause)";
@@ -105,7 +105,7 @@ try {
             `rule-specific suppression at ${part}`,
             before.replace(
               part,
-              `\n// oxlint-disable-next-line rule-to-test/private-precedence-ordered-pair-inline\n${part}`,
+              `\n// eslint-disable-next-line rule-to-test/private-precedence-ordered-pair-inline\n${part}`,
             ),
           ),
         ),
@@ -172,7 +172,7 @@ try {
             "unrelated suppression",
             before.replace(
               "__pair:",
-              "// oxlint-disable-next-line tree-sitter-optimize/single-use-choice\n__pair:",
+              "// eslint-disable-next-line tree-sitter-optimize/single-use-choice\n__pair:",
             ),
           ),
           errors: [{ message }],

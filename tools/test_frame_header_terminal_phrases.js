@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { frameHeaderTerminalPhrases } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { frameHeaderTerminalPhrases } from "../lint/index.js";
 
 const name = "frame-header-terminal-phrases";
 const keyword = 'kw("FRAME", { offset: 4 })';
@@ -38,7 +38,7 @@ const message =
   /nonempty frame phrase sequence.*terminal alternative.*right-recursive FRAME header item list/;
 const appendRule = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (part, rule = "rule-to-test/" + name) =>
-  before.replace(part, "\n  // oxlint-disable-next-line " + rule + "\n  " + part);
+  before.replace(part, "\n  // eslint-disable-next-line " + rule + "\n  " + part);
 const directory = mkdtempSync(join(tmpdir(), "abl-frame-header-terminal-phrases-"));
 const fixture = (label, code = before) => ({
   name: label,

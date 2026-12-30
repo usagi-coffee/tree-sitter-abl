@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { existingAlternativeBodyReuse } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { existingAlternativeBodyReuse } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-existing-alternative-"));
 const body =
@@ -133,13 +133,13 @@ try {
           `suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/existing-alternative-body-reuse\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/existing-alternative-body-reuse\n${part}`,
           ),
         ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/existing-alternative-body-reuse\n${before}`,
+        `/* eslint-disable rule-to-test/existing-alternative-body-reuse */\n${before}`,
       ),
       testCase(
         "measured property branch after reuse",
@@ -196,7 +196,7 @@ try {
       {
         ...testCase(
           "unrelated suppression",
-          before.replace(body, `\n// oxlint-disable-next-line unrelated/rule\n${body}`),
+          before.replace(body, `\n// eslint-disable-next-line unrelated/rule\n${body}`),
         ),
         errors: [{ message }],
       },

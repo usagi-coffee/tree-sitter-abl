@@ -6,19 +6,19 @@ Please format your code with `bun run format` before committing.
 
 ## Optimization lint
 
-Run `bun run lint` to find grammar shapes that are candidates for the measured
+Run `bun lint` to find grammar shapes that are candidates for the measured
 optimizations. Match reusable Tree-sitter DSL structures and include fixtures
 with unrelated grammar names so other grammars can use the same suggestions.
 
 Evaluate each candidate using the [optimization acceptance criteria](.agents/skills/rule-edit/SKILL.md#accepting-an-optimization).
 
-Oxlint's rule-specific ignore directive can silence a suggestion next to the
+Bun's rule-specific ignore directive can silence a suggestion next to the
 reported construct. When suppressing multiple rules on the same line, list them
-comma-separated in a single directive; do not stack `oxlint-disable-next-line`
+comma-separated in a single directive; do not stack `eslint-disable-next-line`
 comments:
 
 ```js
-// oxlint-disable-next-line tree-sitter-optimize/prefix-extraction, tree-sitter-optimize/shared-sequence
+// eslint-disable-next-line tree-sitter-optimize/prefix-extraction, tree-sitter-optimize/shared-sequence
 some_rule: ($) => seq(...),
 ```
 

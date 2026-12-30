@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseSequence } from "../lint/index.js";
 
 const use = "$.__assign_input_body";
 const marker = "$._kw_input";
@@ -22,7 +22,7 @@ const before = `export default grammar({ rules: {
   __assign_input_sections: ($) => prec.right(${continuation}),
   ${fields}
 } });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-sequence";
 const message =
   /one unaliased choice-arm use.*inlining the optional marker, shared selector, field group and recursive continuation inside the existing optional choice/;
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-selector-choice-arm-"));

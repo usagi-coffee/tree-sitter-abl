@@ -2,7 +2,7 @@ export default ({ kw }) => ({
   create_statement: ($) => seq($._kw_create, $.__create_body, $._terminator),
 
   // The NO-ERROR alternatives share recovery paths with other CREATE bodies.
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __create_body: ($) =>
     choice(
       seq(
@@ -11,7 +11,7 @@ export default ({ kw }) => ({
             $._kw_alias,
             field("alias", $._alias_name),
             $._kw_for,
-            // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
             kw("DATABASE"),
             field("database", $._alias_name),
           ),
@@ -28,7 +28,7 @@ export default ({ kw }) => ({
       $.__create_server,
     ),
   __create_buffer: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       $._kw_buffer,
       field("handle", $._identifier_or_access),
@@ -44,7 +44,7 @@ export default ({ kw }) => ({
     seq($.__create_buffer_name, $.__create_buffer_concatenation_tail),
   __create_buffer_concatenation_tail: ($) =>
     prec.right(seq("+", $.__create_buffer_name, optional($.__create_buffer_concatenation_tail))),
-  // oxlint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
   __create_buffer_name: ($) =>
     choice(
       $._identifier_or_access_or_call,
@@ -80,13 +80,13 @@ export default ({ kw }) => ({
         ),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __create_server: ($) =>
     seq($._kw_server, field("handle", $.identifier), optional($.assign_phrase)),
   __create_database: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("DATABASE"),
       field("new_database", $._expression),
       optional(
@@ -105,9 +105,9 @@ export default ({ kw }) => ({
       optional(seq($._kw_connect, optional(seq($._kw_to, field("target", $._expression))))),
     ),
   __create_record: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
-      // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+      // eslint-disable-next-line tree-sitter-optimize/shared-choice
       field("table", choice($._qualified_identifier, $.preprocessor_name)),
       optional($._for_tenant),
       optional(
@@ -120,8 +120,8 @@ export default ({ kw }) => ({
         ),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __create_record_locator_rowid: ($) => seq("(", field("rowid", $._expression), ")"),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __create_record_locator_recid: ($) => seq("(", field("recid", $._expression), ")"),
 });

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseChoice } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseChoice } from "../lint/index.js";
 
 const prefix = "seq($._kw_return, optional($.__return_body))";
 const selector = `choice(
@@ -16,7 +16,7 @@ const before = `export default grammar({ rules: {
   __return_prefix: ($) => ${prefix},
   ${definition}
 } });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-choice";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-choice";
 const message =
   /sole optional selector in the private keyword prefix __return_prefix.*retaining the prefix/;
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-keyword-selector-"));
@@ -137,7 +137,7 @@ try {
           "RETURN prefix suppressed for other rules",
           before.replace(
             "  __return_prefix:",
-            "  // oxlint-disable-next-line rule-to-test/single-use-keyword-sequence, rule-to-test/single-use-sequence\n  __return_prefix:",
+            "  // eslint-disable-next-line rule-to-test/single-use-keyword-sequence, rule-to-test/single-use-sequence\n  __return_prefix:",
           ),
         ),
         errors: [{ message }],

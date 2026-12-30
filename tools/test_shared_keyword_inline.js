@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedKeywordInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedKeywordInline } from "../lint/index.js";
 
 const ruleId = "shared-keyword-inline";
 const directory = mkdtempSync(join(tmpdir(), "shared-keyword-inline-"));
@@ -73,14 +73,14 @@ try {
         "suppressed definition",
         keywordSource.replace(
           declaration,
-          `// oxlint-disable-next-line rule-to-test/${ruleId}\n  ${declaration}`,
+          `// eslint-disable-next-line rule-to-test/${ruleId}\n  ${declaration}`,
         ),
       ),
       fixture(
         "suppressed keyword body",
         keywordSource.replace(
           "=> kw",
-          `=>\n  // oxlint-disable-next-line rule-to-test/${ruleId}\n  kw`,
+          `=>\n  // eslint-disable-next-line rule-to-test/${ruleId}\n  kw`,
         ),
       ),
     ],
@@ -149,7 +149,7 @@ try {
   writeFileSync(
     thirdFile,
     `export default () => ({
-    // oxlint-disable-next-line rule-to-test/${ruleId}
+    // eslint-disable-next-line rule-to-test/${ruleId}
     ending: ($) => $._marker,
   });`,
   );
@@ -157,7 +157,7 @@ try {
   writeFileSync(
     thirdFile,
     `export default () => ({
-    // oxlint-disable-next-line rule-to-test/another-suggestion
+    // eslint-disable-next-line rule-to-test/another-suggestion
     ending: ($) => $._marker,
   });`,
   );

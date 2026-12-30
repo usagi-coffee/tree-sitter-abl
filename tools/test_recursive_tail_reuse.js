@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { recursiveTailReuse } from "../oxlint/rules/recursive-tail-reuse.js";
+import { RuleTester } from "./rule_tester.js";
+import { recursiveTailReuse } from "../lint/rules/recursive-tail-reuse.js";
 
 const rules = `
   circuit: ($) => choice($.contact, alias($._linked, $.chain)),
@@ -69,7 +69,7 @@ try {
         grammar(
           rules.replace(
             "  _connection:",
-            "  // oxlint-disable-next-line rule-to-test/recursive-tail-reuse\n  _connection:",
+            "  // eslint-disable-next-line rule-to-test/recursive-tail-reuse\n  _connection:",
           ),
         ),
       ),

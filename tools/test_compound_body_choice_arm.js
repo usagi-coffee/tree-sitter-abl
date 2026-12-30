@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseAliasSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseAliasSequence } from "../lint/index.js";
 
 const opener = 'alias($._colon, ":")';
 const statements = "$._compound_body";
@@ -21,7 +21,7 @@ const before = `export default grammar({ rules: {
   __accessor_tail: ($) => ${alternatives},
   ${definition}
 } });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-alias-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-alias-sequence";
 const message =
   /starts one unaliased choice-arm sequence.*aliased colon and compound statement list.*retaining the closing keywords, terminator and choice order/;
 const directory = mkdtempSync(join(tmpdir(), "abl-compound-body-choice-arm-"));

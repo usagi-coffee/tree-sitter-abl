@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { radioSetKeywordPrefix } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { radioSetKeywordPrefix } from "../lint/index.js";
 
 const ruleId = "radio-set-keyword-prefix";
 const keyword = "$._kw_radio_set";
@@ -28,7 +28,7 @@ const appendRule = (entry) => before.replace("\n});", "\n  " + entry + ",\n});")
 const suppressPrefix = (ruleName = "rule-to-test/" + ruleId) =>
   before.replace(
     prefixName + ":",
-    "// oxlint-disable-next-line " + ruleName + "\n  " + prefixName + ":",
+    "// eslint-disable-next-line " + ruleName + "\n  " + prefixName + ":",
   );
 const directory = mkdtempSync(join(tmpdir(), "abl-radio-set-keyword-prefix-"));
 const fixture = (name, code = before) => ({

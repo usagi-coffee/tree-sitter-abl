@@ -43,7 +43,7 @@ export default ({ kw }) => ({
       optional(seq(optional(","), $.__assign_except_fields)),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   __assign_input_sections: ($) =>
     prec.right(
       seq(
@@ -55,7 +55,7 @@ export default ({ kw }) => ({
     ),
   __assign_input_fields: ($) => seq($.__assign_input_field, optional($.__assign_input_fields)),
   __assign_input_field: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("field", $._assignable),
       optional(seq("=", field("value", $._expression))),

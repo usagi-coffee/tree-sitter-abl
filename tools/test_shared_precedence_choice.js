@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedPrecedenceChoice } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedPrecedenceChoice } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-shared-precedence-choice-"));
 const choice = "choice(seq($.signature, optional($._comment)), $._comment)";
@@ -17,7 +17,7 @@ const source = `export default grammar({
   },
 });`;
 const ruleName = "shared-precedence-choice";
-const suppression = `// oxlint-disable-next-line rule-to-test/${ruleName}\n`;
+const suppression = `// eslint-disable-next-line rule-to-test/${ruleName}\n`;
 const message =
   /identical ordered choices.*retain the static prec.right wrapper.*original inline entry/;
 const fixture = (name, code = source, cwd = directory, file = "grammar.js") => ({
@@ -153,7 +153,7 @@ try {
         "unrelated suppression",
         source.replace(
           "__entry_suffix:",
-          "// oxlint-disable-next-line unrelated/rule\n__entry_suffix:",
+          "// eslint-disable-next-line unrelated/rule\n__entry_suffix:",
         ),
       ),
     ],

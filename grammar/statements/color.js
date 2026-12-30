@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   color_statement: ($) => seq($.__color_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __color_prefix: ($) =>
     seq(
       $._kw_color,
@@ -13,7 +13,7 @@ export default ({ kw }) => ({
   __color_tail: ($) =>
     seq(
       field("color", $.color_phrase),
-      // oxlint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
+      // eslint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
       optional(seq($._kw_prompt, field("prompt_color", $.color_phrase))),
       $.__color_targets,
     ),

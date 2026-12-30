@@ -2,16 +2,16 @@ export default ({ kw }) => ({
   prompt_for_statement: ($) => seq($.__prompt_for_prefix, $.__prompt_for_body, $._terminator),
 
   __prompt_for_prefix: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       kw("PROMPT-FOR"),
       optional($._stream_phrase),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("UNLESS-HIDDEN"), $.unless_hidden)),
     ),
   __prompt_for_body: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         $.__prompt_for_fields,
         optional(alias($._go_on_phrase, $.go_on_phrase)),
@@ -22,7 +22,7 @@ export default ({ kw }) => ({
     ),
 
   __prompt_for_record_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       field("record", $.identifier),
       optional(seq($._kw_except, $.__prompt_for_except_fields)),
@@ -34,7 +34,7 @@ export default ({ kw }) => ({
     prec.right(
       seq(alias($._qualified_identifier, $.field), optional($.__prompt_for_except_fields)),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
   __prompt_for_fields_tail: ($) =>
     choice(
       seq($.in_window_phrase, optional($.__prompt_for_fields_after_window)),
@@ -43,14 +43,14 @@ export default ({ kw }) => ({
   __prompt_for_fields_after_window: ($) =>
     choice(
       seq($.frame_phrase, optional(alias($.__prompt_for_with_phrase, $.with_phrase))),
-      // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+      // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
       alias($.__prompt_for_with_phrase, $.with_phrase),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __prompt_for_field: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         field("field", $._qualified_identifier),
         optional($.format_phrase),
@@ -58,15 +58,15 @@ export default ({ kw }) => ({
       ),
       seq($._kw_text, "(", $._text_fields, ")"),
       seq(field("constant", $.string_literal), optional($.__prompt_for_constant_tail)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_skip, optional(field("skip", $._parenthesized_value))),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_space, optional(field("space", $._parenthesized_value))),
       "^",
     ),
   __prompt_for_fields: ($) =>
     prec.right(seq(alias($.__prompt_for_field, $.field), optional($.__prompt_for_fields))),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __prompt_for_constant_tail: ($) =>
     choice(
       seq(
@@ -101,17 +101,17 @@ export default ({ kw }) => ({
       seq($._kw_bgcolor, field("bgcolor", $._expression), optional($.__prompt_for_font_option)),
       $.__prompt_for_font_option,
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/sequence-subset
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/sequence-subset
   __prompt_for_font_option: ($) => seq($._kw_font, field("font", $._expression)),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence
   __prompt_for_at_phrase: ($) => seq($._kw_at, field("position", token(/[0-9]+(\.[0-9]+)?/))),
   __prompt_for_to_phrase: ($) => seq($._kw_to, field("position", token(/[0-9]+(\.[0-9]+)?/))),
-  // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+  // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
   __prompt_for_view_as_phrase: ($) => seq(kw("VIEW-AS"), field("widget", $.identifier)),
   __prompt_for_with_phrase: ($) =>
     seq(
       $._kw_with,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-VALIDATE"), $.no_validate),
     ),
 });

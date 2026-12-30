@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseKeywordSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseKeywordSequence } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-fixed-keyword-field-"));
 const body =
@@ -127,13 +127,13 @@ try {
           `suppressed at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/single-use-keyword-sequence\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/single-use-keyword-sequence\n${part}`,
           ),
         ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/single-use-keyword-sequence\n${before}`,
+        `/* eslint-disable rule-to-test/single-use-keyword-sequence */\n${before}`,
       ),
     ],
     invalid: [
@@ -172,7 +172,7 @@ try {
           "unrelated suppression",
           before.replace(
             'kw("TARGET")',
-            '// oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner\nkw("TARGET")',
+            '// eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner\nkw("TARGET")',
           ),
         ),
         errors: [{ message }],

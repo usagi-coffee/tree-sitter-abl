@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   value_assignment_statement: ($) => seq($.__value_assignments_body, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __value_assignments_body: ($) =>
     choice(
       seq(
@@ -72,9 +72,9 @@ export default ({ kw }) => ({
         field("length", $._expression),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
   __value_assignments_database_tenant: ($) =>
     seq(",", field("database", $._expression), optional(seq(",", field("tenant", $._expression)))),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __value_assignments_value_no_error: ($) => seq($._equals_value, optional($.__no_error)),
 });

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { inlineBranchSeparatorBoundary } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { inlineBranchSeparatorBoundary } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-branch-separator-"));
 const sequence =
@@ -110,13 +110,13 @@ try {
           `suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/inline-branch-separator-boundary\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/inline-branch-separator-boundary\n${part}`,
           ),
         ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/inline-branch-separator-boundary\n${before}`,
+        `/* eslint-disable rule-to-test/inline-branch-separator-boundary */\n${before}`,
       ),
     ],
     invalid: [
@@ -167,7 +167,7 @@ try {
       {
         ...testCase(
           "unrelated suppression",
-          before.replace(sequence, `\n// oxlint-disable-next-line unrelated/rule\n${sequence}`),
+          before.replace(sequence, `\n// eslint-disable-next-line unrelated/rule\n${sequence}`),
         ),
         errors: [{ message }],
       },

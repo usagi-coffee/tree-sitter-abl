@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseSequence } from "../lint/index.js";
 
 const head = "$.__on_database_event_head";
 const use = "$.__on_database_event_body";
@@ -27,7 +27,7 @@ const before = `export default ({ kw }) => ({
   ${revertDefinition}
   ${definition}
 });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-sequence";
 const message =
   /unaliased choice-arm use.*object field, optional clause, and action choice.*retained private head/;
 const directory = mkdtempSync(join(tmpdir(), "abl-required-choice-arm-body-"));

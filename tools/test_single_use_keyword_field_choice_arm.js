@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseKeywordFieldChoiceArm } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseKeywordFieldChoiceArm } from "../lint/index.js";
 
 const ruleId = "single-use-keyword-field-choice-arm";
 const directory = mkdtempSync(join(tmpdir(), "abl-keyword-field-choice-arm-"));
@@ -63,13 +63,13 @@ try {
       ),
       fixture(
         "suppressed definition",
-        `\n// oxlint-disable-next-line rule-to-test/${ruleId}\n${declaration}`,
+        `\n// eslint-disable-next-line rule-to-test/${ruleId}\n${declaration}`,
       ),
       fixture(
         "suppressed field",
         declaration.replace(
           'field("caption"',
-          `\n// oxlint-disable-next-line rule-to-test/${ruleId}\nfield("caption"`,
+          `\n// eslint-disable-next-line rule-to-test/${ruleId}\nfield("caption"`,
         ),
       ),
     ],
@@ -77,7 +77,7 @@ try {
       warning("one choice arm in a shared optional tail"),
       warning(
         "unrelated suppression belongs to a different lint rule",
-        `\n// oxlint-disable-next-line rule-to-test/shared-sequence\n${declaration}`,
+        `\n// eslint-disable-next-line rule-to-test/shared-sequence\n${declaration}`,
       ),
     ],
   );
@@ -88,7 +88,7 @@ try {
   writeFileSync(
     caller,
     callerSource(
-      tail.replace("$.note", `\n// oxlint-disable-next-line rule-to-test/${ruleId}\n$.note\n`),
+      tail.replace("$.note", `\n// eslint-disable-next-line rule-to-test/${ruleId}\n$.note\n`),
     ),
   );
   run([], [warning("suppression on another alternative")]);
@@ -111,7 +111,7 @@ try {
       "suppressed external choice arm",
       tail.replace(
         "$.__caption",
-        `\n// oxlint-disable-next-line rule-to-test/${ruleId}, rule-to-test/shared-sequence\n$.__caption`,
+        `\n// eslint-disable-next-line rule-to-test/${ruleId}, rule-to-test/shared-sequence\n$.__caption`,
       ),
     ],
   ]) {

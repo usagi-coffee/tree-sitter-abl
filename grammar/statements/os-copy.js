@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   os_copy_statement: ($) => seq($.__os_copy_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __os_copy_prefix: ($) =>
     seq(kw("OS-COPY"), field("source", $._text_operand), field("target", $._text_operand)),
 });

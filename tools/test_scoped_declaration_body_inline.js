@@ -1,11 +1,11 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { scopedDeclarationBodyInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { scopedDeclarationBodyInline } from "../lint/index.js";
 
 const id = "scoped-declaration-body-inline";
-const directive = `// oxlint-disable-next-line rule-to-test/${id}`;
+const directive = `// eslint-disable-next-line rule-to-test/${id}`;
 const cwd = mkdtempSync(join(tmpdir(), "scoped-declaration-body-inline-"));
 const filename = join(cwd, "grammar", "panels.js");
 const root = join(cwd, "grammar.js");
@@ -155,7 +155,7 @@ try {
         "unrelated prefix suppression",
         code.replace(
           "__shell:",
-          "// oxlint-disable-next-line rule-to-test/single-use-sequence\n  __shell:",
+          "// eslint-disable-next-line rule-to-test/single-use-sequence\n  __shell:",
         ),
       ),
     ],
@@ -239,7 +239,7 @@ try {
         "unrelated marker suppression",
         linkedCode.replace(
           marker,
-          `\n    // oxlint-disable-next-line rule-to-test/inline-keyword-owner\n    ${marker}`,
+          `\n    // eslint-disable-next-line rule-to-test/inline-keyword-owner\n    ${marker}`,
         ),
       ),
     ],
@@ -337,7 +337,7 @@ try {
         "unrelated inheritance suppression",
         qualifiedCode.replace(
           ancestor,
-          `\n    // oxlint-disable-next-line rule-to-test/list-head-extraction\n    ${ancestor}`,
+          `\n    // eslint-disable-next-line rule-to-test/list-head-extraction\n    ${ancestor}`,
         ),
       ),
     ],

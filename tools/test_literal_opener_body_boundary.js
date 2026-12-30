@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { literalOpenerBodyBoundary } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { literalOpenerBodyBoundary } from "../lint/index.js";
 
 const use = "$.__annotation_body";
 const caller = `seq("@", ${use}, $._terminator)`;
@@ -17,7 +17,7 @@ const before = `export default () => ({
   __annotation_name: () => token(/[_A-Za-z]+/),
   __annotation_attributes: ($) => ${attributes},
 });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/literal-opener-body-boundary";
+const suppression = "// eslint-disable-next-line rule-to-test/literal-opener-body-boundary";
 const message =
   /literal opener before the sole use.*moving that opener into the retained private body/;
 const directory = mkdtempSync(join(tmpdir(), "abl-literal-opener-body-"));

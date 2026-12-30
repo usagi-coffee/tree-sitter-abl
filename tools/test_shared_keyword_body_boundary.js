@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedKeywordBodyBoundary } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedKeywordBodyBoundary } from "../lint/index.js";
 
 const use = "$.__sql_update_body";
 const caller = `seq($._kw_update, ${use}, $._terminator)`;
@@ -20,7 +20,7 @@ const before = `export default () => ({
   __sql_update_assignment: ($) => ${assignment},
   __sql_update_assignment_tail: ($) => ${continuation},
 });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/shared-keyword-body-boundary";
+const suppression = "// eslint-disable-next-line rule-to-test/shared-keyword-body-boundary";
 const message = /before the sole use.*moving the shared keyword into the retained assignment body/;
 const directory = mkdtempSync(join(tmpdir(), "abl-shared-keyword-body-"));
 const fixture = (name, code = before) => ({

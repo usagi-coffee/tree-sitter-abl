@@ -115,9 +115,7 @@ function projectKeywordUses(context, names) {
       const suppressed = sourceTokens.some(({ value, comment }) => {
         const directive =
           comment &&
-          value.match(
-            /^(?:\/\/|\/\*)\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\b([^\r\n*]*)/,
-          );
+          value.match(/^(?:\/\/|\/\*)\s*eslint-disable(?:-next-line|-line)?\b([^\r\n*]*)/);
         return directive && directiveTargetsRule({ value: directive[1] }, context.id);
       });
       const tokens = sourceTokens.filter(({ comment }) => !comment).map(({ value }) => value);

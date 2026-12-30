@@ -233,30 +233,30 @@ export const inline = ($) => [
 
 export default ({ kw }) => ({
   _kw_for: ($) => kw("FOR"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_to: ($) => kw("TO"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_in: ($) => kw("IN"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_define: ($) => kw("DEFINE", { offset: 3 }),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_end: ($) => kw("END"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_by: ($) => kw("BY"),
   _kw_no_undo: ($) => kw("NO-UNDO"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_of: ($) => kw("OF"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_like: ($) => kw("LIKE"),
   _kw_as: ($) => kw("AS"),
   _kw_catch_as: ($) => kw("AS"),
   _kw_row: ($) => kw("ROW"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_new: ($) => kw("NEW"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_dataset: ($) => kw("DATASET"),
   _kw_on: ($) => kw("ON"),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_at: ($) => kw("AT"),
   _kw_using: ($) => kw("USING"),
   _kw_help: ($) => kw("HELP"),
@@ -448,15 +448,15 @@ export default ({ kw }) => ({
   _kw_delete: ($) => kw("DELETE"),
   _kw_close: ($) => kw("CLOSE"),
   _kw_with: ($) => kw("WITH"),
-  // oxlint-disable-next-line tree-sitter-optimize/choice-subset
+  // eslint-disable-next-line tree-sitter-optimize/choice-subset
   _routine_access_modifier: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PRIVATE"), $.access_modifier),
       alias(kw("PROTECTED"), $.access_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PUBLIC"), $.access_modifier),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-inline
+  // eslint-disable-next-line tree-sitter-optimize/shared-keyword-inline
   _kw_not: ($) => kw("NOT"),
 });

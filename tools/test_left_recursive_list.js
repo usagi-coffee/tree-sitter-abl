@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { leftRecursiveList } from "../oxlint/rules/left-recursive-list.js";
+import { RuleTester } from "./rule_tester.js";
+import { leftRecursiveList } from "../lint/rules/left-recursive-list.js";
 
 const directory = mkdtempSync(join(tmpdir(), "left-recursive-list-"));
 const root = join(directory, "grammar.js");
@@ -83,14 +83,14 @@ try {
         "suppressed list",
         rules.replace(
           "  _route:",
-          "  // oxlint-disable-next-line rule-to-test/left-recursive-list\n  _route:",
+          "  // eslint-disable-next-line rule-to-test/left-recursive-list\n  _route:",
         ),
       ),
       standaloneCase(
         "suppressed separator",
         rules.replace(
           'seq(":",',
-          'seq(\n// oxlint-disable-next-line rule-to-test/left-recursive-list\n":",',
+          'seq(\n// eslint-disable-next-line rule-to-test/left-recursive-list\n":",',
         ),
       ),
       moduleCase("unresolved separator rule"),
@@ -113,7 +113,7 @@ try {
           "unrelated suppression",
           rules.replace(
             "  _route:",
-            "  // oxlint-disable-next-line rule-to-test/recursive-item-inline\n  _route:",
+            "  // eslint-disable-next-line rule-to-test/recursive-item-inline\n  _route:",
           ),
         ),
         errors: [standaloneError],

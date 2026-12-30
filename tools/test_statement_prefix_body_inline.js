@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { statementPrefixBodyInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { statementPrefixBodyInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-statement-prefix-body-"));
 const wrapper = "__prompt_for_statement_body";
@@ -144,7 +144,7 @@ try {
       ...[caller, combination, `${wrapper}:`].map((part) =>
         testCase(
           `suppression at ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${name}\n${part}`),
         ),
       ),
     ],
@@ -252,7 +252,7 @@ try {
           `choice suppression at ${part}`,
           choiceFixture.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/${name}\n${part}`,
           ),
         ),
       ),

@@ -58,7 +58,7 @@ export default ({ kw }) => ({
       $._kw_for,
       $._kw_update,
       optional(
-        // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+        // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
         seq(
           $._kw_of,
           field("column", $._qualified_identifier),
@@ -75,20 +75,20 @@ export default ({ kw }) => ({
   // `FETCH c INTO nm.`
   fetch_statement: ($) => seq(kw("FETCH"), $.__sql_fetch_body, $._terminator),
   __sql_fetch_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+    // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
     seq(
       field("cursor", $.identifier),
       $._kw_into,
       field("target", $._identifier_or_array_access),
       optional($.__sql_fetch_target_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   __sql_fetch_target_tail: ($) =>
     seq(",", field("target", $._identifier_or_array_access), optional($.__sql_fetch_target_tail)),
 
   // `CLOSE c.` -- distinct from CLOSE QUERY and CLOSE STORED-PROCEDURE, both of
   // which name a keyword where this one names a cursor.
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   close_cursor_statement: ($) => seq($._kw_close, field("cursor", $.identifier), $._terminator),
 
   // `UPDATE t SET c = 1 WHERE k = 2.`
@@ -100,7 +100,7 @@ export default ({ kw }) => ({
   // reading of this text was never right.
   sql_update_statement: ($) => seq($.__sql_update_body, $._terminator),
   __sql_update_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction, tree-sitter-optimize/list-head-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction, tree-sitter-optimize/list-head-extraction
     seq(
       $._kw_update,
       field("table", $._qualified_identifier),
@@ -120,12 +120,12 @@ export default ({ kw }) => ({
   select_statement: ($) => seq($.__sql_select_body, $._terminator),
 
   __sql_select_body: ($) => seq(kw("SELECT"), $.__sql_select_projection, $.__sql_select_from_body),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence
   __sql_select_projection: ($) =>
     seq(
       optional(
         choice(
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("ALL"), $.all),
           alias(kw("DISTINCT"), $.distinct),
         ),
@@ -133,11 +133,11 @@ export default ({ kw }) => ({
       $.__sql_select_columns,
       optional($.__sql_into_clause),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
   __sql_select_columns: ($) =>
     seq(field("column", $.__sql_select_item), optional(seq(",", $.__sql_select_columns))),
   __sql_select_from_body: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq(
       $._kw_from,
       $.__sql_table_references,
@@ -146,7 +146,7 @@ export default ({ kw }) => ({
       optional($.__sql_having_clause),
       optional($.__sql_order_by_clause),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
+  // eslint-disable-next-line tree-sitter-optimize/single-use-sequence, tree-sitter-optimize/left-recursive-list
   __sql_table_references: ($) =>
     seq(field("table", $.__sql_table_reference), optional(seq(",", $.__sql_table_references))),
   // `*`, `t.*`, `COUNT(*)`, or an expression with an optional column title. An
@@ -157,7 +157,7 @@ export default ({ kw }) => ({
   // at the opening parenthesis the parser cannot yet tell it from an ordinary
   // call, and the star settles it one token later. Naming the keyword moves the
   // decision onto a token the lexer already separates.
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __sql_select_item: ($) =>
     choice(
       alias("*", $.star),
@@ -170,48 +170,48 @@ export default ({ kw }) => ({
     ),
   __sql_qualified_star: ($) => seq(field("table", $.identifier), ".", "*"),
   __sql_count_star: ($) => seq(field("function", $._kw_count), "(", alias("*", $.star), ")"),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __sql_into_clause: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+    // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
     seq(
       $._kw_into,
       field("into", $._identifier_or_array_access),
       optional($.__sql_into_target_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   __sql_into_target_tail: ($) =>
     seq(",", field("into", $._identifier_or_array_access), optional($.__sql_into_target_tail)),
 
   // A host variable receiving a column value. Kept to the shapes a variable can
   // take, not to `_assignable`, which reaches widget references with no meaning
   // here.
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-field-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-field-sequence
   __sql_table_reference: ($) =>
     seq(field("name", $._qualified_identifier), optional(field("alias", $.identifier))),
 
-  // oxlint-disable-next-line tree-sitter-optimize/sequence-subset
+  // eslint-disable-next-line tree-sitter-optimize/sequence-subset
   __sql_group_by_clause: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+    // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
     seq(
       $._kw_group,
       $._kw_by,
       field("group", $._qualified_identifier),
       optional($.__sql_group_by_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   __sql_group_by_tail: ($) =>
     seq(",", field("group", $._qualified_identifier), optional($.__sql_group_by_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __sql_having_clause: ($) => seq(kw("HAVING"), field("condition", $._expression)),
   __sql_order_by_clause: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/list-head-extraction
+    // eslint-disable-next-line tree-sitter-optimize/list-head-extraction
     seq(
       kw("ORDER"),
       $._kw_by,
       alias($.__sql_order_term, $.order_term),
       optional($.__sql_order_by_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/tail-extraction
+  // eslint-disable-next-line tree-sitter-optimize/tail-extraction
   __sql_order_by_tail: ($) =>
     seq(",", alias($.__sql_order_term, $.order_term), optional($.__sql_order_by_tail)),
   // The reference gives the ordering key as an expression or a column position,

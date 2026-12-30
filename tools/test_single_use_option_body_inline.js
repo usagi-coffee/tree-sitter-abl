@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseOptionBodyInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseOptionBodyInline } from "../lint/index.js";
 
 const ruleId = "single-use-option-body-inline";
 const use = "$._material";
@@ -32,7 +32,7 @@ const fixture = (name, code = standalone, filename = join(directory, "grammar.js
   cwd: directory,
   filename,
 });
-const mute = `// oxlint-disable-next-line rule-to-test/${ruleId}`;
+const mute = `// eslint-disable-next-line rule-to-test/${ruleId}`;
 
 try {
   mkdirSync(join(directory, "modules", "forms"), { recursive: true });

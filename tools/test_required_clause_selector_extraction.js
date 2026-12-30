@@ -1,8 +1,8 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { requiredClauseSelectorExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { requiredClauseSelectorExtraction } from "../lint/index.js";
 
 const name = "required-clause-selector-extraction";
 const event = 'field("event", $._text_operand)';
@@ -142,7 +142,7 @@ try {
       ...[`${prefix}:`, event, choice, anywhere, handler, "__subscribe_in_phrase:"].map((part) =>
         test(
           `rule disabled at ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${name}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${name}\n${part}`),
         ),
       ),
     ],

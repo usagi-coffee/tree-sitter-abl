@@ -29,9 +29,10 @@
   "type": "module",
   "main": "bindings/node",
   "types": "bindings/node",
+  "packageManager": "bun@1.5.0",
   "scripts": {
-    "lint": "oxlint --threads=1 grammar.js grammar",
-    "test:lint": "node tools/test_oxlint_plugin.js",
+    "lint": "bun lint --threads=1 grammar.js grammar",
+    "test:lint": "bun test --only-failures ./tools/lint.test.js",
     "install": "node-gyp-build",
     "prestart": "tree-sitter build --wasm",
     "start": "tree-sitter playground",
@@ -57,16 +58,13 @@
     "reference": "bun run tools/reference.js",
     "build": "bun run tools/generate.js && tree-sitter build",
     "build:wasm": "tree-sitter generate && tree-sitter build -w",
-    "dev": "nodemon --ignore ./src -e js,json,p --exec 'bun run tools/generate.js && bun run tools/parse_file.js example.p'"
+    "dev": "bun tools/dev.js"
   },
   "dependencies": {
     "node-addon-api": "^8.9.2",
     "node-gyp-build": "^4.8.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
-    "oxlint": "^1.87.0",
-    "prebuildify": "^6.0.1",
     "tree-sitter": "^0.25.1",
     "tree-sitter-cli": "^0.27.0"
   },

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { optionalDelimitedListInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { optionalDelimitedListInline } from "../lint/index.js";
 
 const id = "optional-delimited-list-inline";
 const directory = mkdtempSync(join(tmpdir(), "optional-delimited-list-inline-"));
@@ -11,7 +11,7 @@ const root = join(directory, "grammar.js");
 const filename = join(grammar, "delivery.js");
 const bridge = join(grammar, "registry.js");
 const precedence = join(grammar, "precedences", "registry.js");
-const disable = `// oxlint-disable-next-line rule-to-test/${id}`;
+const disable = `// eslint-disable-next-line rule-to-test/${id}`;
 const module = (body) => `export default ({ kw }) => ({\n  ${body}\n});`;
 const optional = "optional($.__delivery_destinations)";
 const list = 'seq(field("destination", $.port), optional(seq(",", $.__delivery_ports)))';
@@ -93,7 +93,7 @@ try {
         "unrelated directive",
         code.replace(
           "__delivery_destinations:",
-          "// oxlint-disable-next-line rule-to-test/other\n  __delivery_destinations:",
+          "// eslint-disable-next-line rule-to-test/other\n  __delivery_destinations:",
         ),
       ),
     ],

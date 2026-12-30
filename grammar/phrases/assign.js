@@ -4,7 +4,7 @@ export default ({ kw }) => ({
   __assign_body: ($) =>
     seq(
       $._assign_pair_list,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       optional(alias(kw("NO-ERROR"), $.no_error)),
     ),
 
@@ -20,7 +20,7 @@ export default ({ kw }) => ({
           $.__assign_keyword_identifier,
           seq($._kw_browse, field("browse", $.__widget_name), ":", field("attr", $.identifier)),
           seq(
-            // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
             kw("FRAME", { offset: 4 }),
             field("frame", $._frame_name),
             ":",
@@ -30,7 +30,7 @@ export default ({ kw }) => ({
       ),
       optional($.__assign_pair_tail),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __assign_pair_tail: ($) =>
     choice(
       seq(

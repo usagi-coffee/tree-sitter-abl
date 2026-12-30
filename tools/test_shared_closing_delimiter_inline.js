@@ -1,11 +1,11 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedClosingDelimiterInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedClosingDelimiterInline } from "../lint/index.js";
 
 const ruleId = "shared-closing-delimiter-inline";
-const directive = `// oxlint-disable-next-line rule-to-test/${ruleId}`;
+const directive = `// eslint-disable-next-line rule-to-test/${ruleId}`;
 const directory = mkdtempSync(join(tmpdir(), "shared-closing-delimiter-inline-"));
 const root = join(directory, "grammar.js");
 const rules = join(directory, "grammar");
@@ -79,7 +79,7 @@ try {
         "unrelated suppression",
         wrapper.replace(
           "_sealed_entries:",
-          "// oxlint-disable-next-line rule-to-test/another-rule\n  _sealed_entries:",
+          "// eslint-disable-next-line rule-to-test/another-rule\n  _sealed_entries:",
         ),
       ),
     ],

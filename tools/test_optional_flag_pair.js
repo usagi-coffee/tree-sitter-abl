@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { optionalFlagPairExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { optionalFlagPairExtraction } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-flag-pair-"));
 const fixture = readFileSync(new URL("./fixtures/browse-lock-wait.js", import.meta.url), "utf8");
@@ -124,7 +124,7 @@ try {
           `rule-specific suppression at ${part}`,
           fixture.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/optional-flag-pair-extraction\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/optional-flag-pair-extraction\n${part}`,
           ),
         ),
       ),
@@ -173,7 +173,7 @@ try {
           "unrelated suppression",
           fixture.replace(
             first,
-            `\n// oxlint-disable-next-line tree-sitter-optimize/shared-choice\n${first}`,
+            `\n// eslint-disable-next-line tree-sitter-optimize/shared-choice\n${first}`,
           ),
         ),
         errors: [{ message }],

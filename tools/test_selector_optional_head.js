@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { selectorOptionalHeadExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { selectorOptionalHeadExtraction } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-selector-optional-head-"));
 const selector =
@@ -101,7 +101,7 @@ try {
           `rule-specific suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/selector-optional-head-extraction\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/selector-optional-head-extraction\n${part}`,
           ),
         ),
       ),
@@ -141,7 +141,7 @@ try {
           "unrelated suppression does not disable the suggestion",
           before.replace(
             "__demo_body:",
-            "// oxlint-disable-next-line tree-sitter-optimize/recurse\n__demo_body:",
+            "// eslint-disable-next-line tree-sitter-optimize/recurse\n__demo_body:",
           ),
         ),
         errors: [{ message }],

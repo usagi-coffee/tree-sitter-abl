@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { keywordOptionalMarkerPrefix } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { keywordOptionalMarkerPrefix } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-keyword-optional-marker-"));
 const fixture = readFileSync(
@@ -146,7 +146,7 @@ try {
           `rule-specific suppression at ${part}`,
           fixture.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/keyword-optional-marker-prefix\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/keyword-optional-marker-prefix\n${part}`,
           ),
         ),
       ),
@@ -190,7 +190,7 @@ try {
           "unrelated suppression",
           fixture.replace(
             marker,
-            `\n// oxlint-disable-next-line tree-sitter-optimize/shared-choice\n${marker}`,
+            `\n// eslint-disable-next-line tree-sitter-optimize/shared-choice\n${marker}`,
           ),
         ),
         errors: [{ message }],

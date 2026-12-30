@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { onWidgetTailAnywhere } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { onWidgetTailAnywhere } from "../lint/index.js";
 
 const name = "on-widget-tail-anywhere";
 const anywhere = 'alias(kw("ANYWHERE"), $.anywhere)';
@@ -39,7 +39,7 @@ const folded = before
 const message = /trailing ANYWHERE alias.*terminal alternative.*right-recursive ON OR widget tail/;
 const appendRule = (entry) => before.replace("\n});", "\n  " + entry + ",\n});");
 const suppress = (part, rule = "rule-to-test/" + name) =>
-  before.replace(part, "\n  // oxlint-disable-next-line " + rule + "\n  " + part);
+  before.replace(part, "\n  // eslint-disable-next-line " + rule + "\n  " + part);
 const directory = mkdtempSync(join(tmpdir(), "abl-on-widget-tail-anywhere-"));
 const fixture = (label, code = before) => ({
   name: label,
@@ -151,7 +151,7 @@ try {
           firstGroup,
           firstGroup.replace(
             "optional(" + anywhere + ")",
-            "\n  // oxlint-disable-next-line rule-to-test/" +
+            "\n  // eslint-disable-next-line rule-to-test/" +
               name +
               "\n  optional(" +
               anywhere +

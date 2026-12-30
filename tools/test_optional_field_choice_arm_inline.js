@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { optionalFieldChoiceArmInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { optionalFieldChoiceArmInline } from "../lint/index.js";
 
 const id = "optional-field-choice-arm-inline";
 const cwd = mkdtempSync(join(tmpdir(), "optional-field-choice-arm-inline-"));
@@ -10,7 +10,7 @@ const grammar = join(cwd, "grammar");
 const root = join(cwd, "grammar.js");
 const filename = join(grammar, "transfer.js");
 const external = join(grammar, "bridge.js");
-const disable = `// oxlint-disable-next-line rule-to-test/${id}`;
+const disable = `// eslint-disable-next-line rule-to-test/${id}`;
 const use = "$.__transfer_archive";
 const field = 'field("destination", $.path)';
 const flag = 'optional(alias(kw("OVERWRITE"), $.overwrite))';
@@ -111,7 +111,7 @@ try {
       ].map((part) =>
         fixture(`suppressed ${part}`, code.replace(part, `\n  ${disable}\n  ${part}`)),
       ),
-      fixture("file suppression", `// oxlint-disable rule-to-test/${id}\n${code}`),
+      fixture("file suppression", `/* eslint-disable rule-to-test/${id} */\n${code}`),
     ],
     [
       warning("one bare archive arm before confirmation", code),
@@ -129,7 +129,7 @@ try {
         "a different rule's suppression leaves the suggestion",
         code.replace(
           "__transfer_archive:",
-          "// oxlint-disable-next-line rule-to-test/single-use-sequence\n__transfer_archive:",
+          "// eslint-disable-next-line rule-to-test/single-use-sequence\n__transfer_archive:",
         ),
       ),
     ],

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { asKeywordBoundary } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { asKeywordBoundary } from "../lint/index.js";
 
 const ruleId = "as-keyword-boundary";
 const message =
@@ -25,7 +25,7 @@ const modified = original
 const catchSource = `export default ({ kw }) => ({
   catch_statement: ($) => seq($.__catch_prefix, $._terminator),
   __catch_prefix: ($) => seq(
-    // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+    // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
     kw("CATCH"), field("name", $.identifier),
     optional(seq($._kw_as, optional($._kw_class), field("type", $._qualified_identifier))),
     $._closed_body, optional(kw("CATCH")),
@@ -58,7 +58,7 @@ const test = (name, valid, invalid = []) =>
   new RuleTester().run(name, asKeywordBoundary, { valid, invalid });
 const insert = (line) => original.replace("\n});", `\n  ${line}\n});`);
 const suppress = (line, rule = "rule-to-test/" + ruleId) =>
-  original.replace(line, `// oxlint-disable-next-line ${rule}\n  ${line}`);
+  original.replace(line, `// eslint-disable-next-line ${rule}\n  ${line}`);
 
 try {
   for (const directoryName of ["statements", "core", "precedences"])
@@ -123,7 +123,7 @@ try {
       catchFile,
       catchSource.replace(
         "optional(seq($._kw_as",
-        "// oxlint-disable-next-line rule-to-test/as-keyword-boundary\n    optional(seq($._kw_as",
+        "// eslint-disable-next-line rule-to-test/as-keyword-boundary\n    optional(seq($._kw_as",
       ),
       catchSource,
     ],

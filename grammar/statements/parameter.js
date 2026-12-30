@@ -25,7 +25,7 @@ export default ({ kw }) => ({
               optional($.__parameter_table_options),
             ),
             seq(
-              // oxlint-disable-next-line tree-sitter-optimize/shared-valued-fragment
+              // eslint-disable-next-line tree-sitter-optimize/shared-valued-fragment
               $._kw_dataset_handle,
               field("dataset_handle", $.identifier),
               optional($.__parameter_handle_options),
@@ -39,7 +39,7 @@ export default ({ kw }) => ({
           $._kw_for,
           optional(field("for", kw("TEMP-TABLE"))),
           field("table", $._qualified_identifier),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           optional(alias(kw("PRESELECT"), $.preselect)),
         ),
       ),
@@ -53,14 +53,14 @@ export default ({ kw }) => ({
     ),
   __parameter_options: ($) =>
     prec.right(seq($.__parameter_option, optional($.__parameter_options))),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __parameter_option: ($) =>
     choice(
       alias(seq(optional(kw("NOT")), kw("CASE-SENSITIVE")), $.case_sensitive),
       $._format_string,
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence, tree-sitter-optimize/inline-keyword-owner
       seq(kw("COLUMN-LABEL"), field("column_label", $.string_literal)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_decimals, field("decimals", $.number_literal)),
       alias($._extent_phrase, $.extent_phrase),
       $._initial_phrase,
@@ -71,11 +71,11 @@ export default ({ kw }) => ({
     prec.right(
       seq(
         choice(
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("APPEND"), $.append),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("BIND"), $.bind),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("BY-VALUE"), $.by_value),
           alias($._kw_no_undo, $.no_undo),
         ),
@@ -88,7 +88,7 @@ export default ({ kw }) => ({
         choice(
           alias(kw("BIND"), $.bind),
           alias(kw("BY-VALUE"), $.by_value),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           alias(kw("BY-REFERENCE"), $.by_reference),
           alias($._kw_no_undo, $.no_undo),
         ),
@@ -98,7 +98,7 @@ export default ({ kw }) => ({
   __parameter_label_tail: ($) =>
     seq(",", field("label", $.string_literal), optional($.__parameter_label_tail)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
   __parameter_variable_type_phrase: ($) =>
     seq($._as_like, optional(seq($._kw_to, field("target", $.identifier)))),
 });

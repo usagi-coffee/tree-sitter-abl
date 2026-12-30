@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseOptionalSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseOptionalSequence } from "../lint/index.js";
 
 const phrase = "optional($.delimiter_phrase)";
 const list = "$._expression_list";
@@ -18,7 +18,7 @@ const before = `export default grammar({ rules: {
   ${definition}
   __export_tail: ($) => choice($.except, $.no_lobs),
 } });`;
-const suppression = "// oxlint-disable-next-line rule-to-test/single-use-optional-sequence";
+const suppression = "// eslint-disable-next-line rule-to-test/single-use-optional-sequence";
 const message =
   /one unaliased optional use at the end of.*inlining the optional phrase, required shared list and optional private continuation into the existing optional wrapper/;
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-list-group-"));

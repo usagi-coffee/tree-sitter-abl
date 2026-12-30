@@ -78,7 +78,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { RuleTester } from "oxlint/plugins-dev";
+import { RuleTester } from "./rule_tester.js";
 
 import {
   pairedMarkerFieldPrefix,
@@ -202,7 +202,7 @@ import {
   sharedSequence,
   sharedRecursion,
   sharedRepetition,
-} from "../oxlint/index.js";
+} from "../lint/index.js";
 
 const flagTailFixture = readFileSync(
   new URL("./fixtures/standalone-flag-tail.js", import.meta.url),
@@ -359,7 +359,7 @@ try {
           `suppression at relevant construct ${index}`,
           flagTailFixture.replace(
             source,
-            `// oxlint-disable-next-line rule-to-test/standalone-flag-tail-inline\n${source}`,
+            `// eslint-disable-next-line rule-to-test/standalone-flag-tail-inline\n${source}`,
           ),
         ),
       ),
@@ -367,7 +367,7 @@ try {
     invalid: [
       {
         ...flagTailCase("original PROPERTY modifier tail"),
-        errors: [{ message: flagTailMessage, type: "MemberExpression" }],
+        errors: [{ message: flagTailMessage, line: 16, column: 9, endColumn: 41 }],
       },
       {
         ...flagTailCase(
@@ -395,7 +395,7 @@ try {
           "unrelated suppression",
           flagTailFixture.replace(
             "    __class_property_modifier_tail:",
-            "// oxlint-disable-next-line rule-to-test/non-empty-tail-extraction\n    __class_property_modifier_tail:",
+            "// eslint-disable-next-line rule-to-test/non-empty-tail-extraction\n    __class_property_modifier_tail:",
           ),
         ),
         errors: 1,
@@ -539,7 +539,7 @@ try {
           `suppression at a relevant construct ${index}`,
           requiredTailFixture.replace(
             source,
-            `// oxlint-disable-next-line rule-to-test/multi-use-required-tail-choice-inline\n${source}`,
+            `// eslint-disable-next-line rule-to-test/multi-use-required-tail-choice-inline\n${source}`,
           ),
         ),
       ),
@@ -581,7 +581,7 @@ try {
           "an unrelated suppression",
           requiredTailFixture.replace(
             "    __display_window_frame_phrases:",
-            "// oxlint-disable-next-line rule-to-test/choice-subset\n    __display_window_frame_phrases:",
+            "// eslint-disable-next-line rule-to-test/choice-subset\n    __display_window_frame_phrases:",
           ),
         ),
         errors: 1,
@@ -732,7 +732,7 @@ try {
           `suppression at a relevant construct ${index}`,
           privateFlagFixture.replace(
             source,
-            `// oxlint-disable-next-line rule-to-test/multi-use-private-flag-choice-inline\n${source}`,
+            `// eslint-disable-next-line rule-to-test/multi-use-private-flag-choice-inline\n${source}`,
           ),
         ),
       ),
@@ -794,7 +794,7 @@ try {
           "unrelated directive does not suppress the candidate",
           privateFlagFixture.replace(
             "    __var_storage_modifier:",
-            "    // oxlint-disable-next-line rule-to-test/choice-subset\n    __var_storage_modifier:",
+            "    // eslint-disable-next-line rule-to-test/choice-subset\n    __var_storage_modifier:",
           ),
         ),
         errors: 1,
@@ -979,26 +979,26 @@ try {
         "selector suppression",
         valuedChoiceFixture.replace(
           "    _as_like:",
-          "    // oxlint-disable-next-line rule-to-test/contextual-valued-choice-inline\n    _as_like:",
+          "    // eslint-disable-next-line rule-to-test/contextual-valued-choice-inline\n    _as_like:",
         ),
       ),
       valuedChoiceCase(
         "caller suppression",
         valuedChoiceFixture.replace(
           "    _format_field_option:",
-          "    // oxlint-disable-next-line rule-to-test/contextual-valued-choice-inline\n    _format_field_option:",
+          "    // eslint-disable-next-line rule-to-test/contextual-valued-choice-inline\n    _format_field_option:",
         ),
       ),
       valuedChoiceCase(
         "use suppression",
         valuedChoiceFixture.replace(
           "        $._as_like,",
-          "        // oxlint-disable-next-line rule-to-test/contextual-valued-choice-inline\n        $._as_like,",
+          "        // eslint-disable-next-line rule-to-test/contextual-valued-choice-inline\n        $._as_like,",
         ),
       ),
       valuedChoiceCase(
         "file suppression",
-        "// oxlint-disable rule-to-test/contextual-valued-choice-inline\n" + valuedChoiceFixture,
+        "/* eslint-disable rule-to-test/contextual-valued-choice-inline */\n" + valuedChoiceFixture,
       ),
       valuedChoiceCase(
         "an unrelated object",
@@ -1057,7 +1057,7 @@ try {
           "an unrelated suppression does not disable the candidate",
           valuedChoiceFixture.replace(
             "    _as_like:",
-            "    // oxlint-disable-next-line rule-to-test/single-use-choice\n    _as_like:",
+            "    // eslint-disable-next-line rule-to-test/single-use-choice\n    _as_like:",
           ),
         ),
         errors: [{ message: valuedChoiceMessage }],
@@ -1362,14 +1362,14 @@ try {
         "helper directive",
         lexicalFieldFixture.replace(
           "    __define_preprocessor_body:",
-          "    // oxlint-disable-next-line rule-to-test/shared-lexical-field-sequence-inline\n    __define_preprocessor_body:",
+          "    // eslint-disable-next-line rule-to-test/shared-lexical-field-sequence-inline\n    __define_preprocessor_body:",
         ),
       ),
       lexicalFieldCase(
         "caller directive",
         lexicalFieldFixture.replace(
           "    global_define_preprocessor_directive:",
-          "    // oxlint-disable-next-line rule-to-test/shared-lexical-field-sequence-inline\n    global_define_preprocessor_directive:",
+          "    // eslint-disable-next-line rule-to-test/shared-lexical-field-sequence-inline\n    global_define_preprocessor_directive:",
         ),
       ),
     ],
@@ -1459,7 +1459,7 @@ try {
           "unrelated suppression",
           inlineTargetFixture.replace(
             "    _identifier_or_string_literal_value:",
-            "    // oxlint-disable-next-line rule-to-test/other-rule\n    _identifier_or_string_literal_value:",
+            "    // eslint-disable-next-line rule-to-test/other-rule\n    _identifier_or_string_literal_value:",
           ),
         ),
         errors: [{ message: inlineTargetMessage }],
@@ -1551,14 +1551,14 @@ try {
         "explicit suppression",
         inlineTargetFixture.replace(
           "    _identifier_or_string_literal_value:",
-          "    // oxlint-disable-next-line rule-to-test/inline-target-forwarding\n    _identifier_or_string_literal_value:",
+          "    // eslint-disable-next-line rule-to-test/inline-target-forwarding\n    _identifier_or_string_literal_value:",
         ),
       ),
       inlineTargetCase(
         "forwarding body suppression",
         inlineTargetFixture.replace(
           "($) => $._identifier_or_string_literal,",
-          "($) =>\n      // oxlint-disable-next-line rule-to-test/inline-target-forwarding\n      $._identifier_or_string_literal,",
+          "($) =>\n      // eslint-disable-next-line rule-to-test/inline-target-forwarding\n      $._identifier_or_string_literal,",
         ),
       ),
     ],
@@ -1646,7 +1646,7 @@ try {
           "unrelated suppression",
           aliasForwardingFixture.replace(
             "    _aliased_value_expression:",
-            "    // oxlint-disable-next-line rule-to-test/other-rule\n    _aliased_value_expression:",
+            "    // eslint-disable-next-line rule-to-test/other-rule\n    _aliased_value_expression:",
           ),
         ),
         errors: [{ message: aliasForwardingMessage }],
@@ -1736,14 +1736,14 @@ try {
         "explicit suppression",
         aliasForwardingFixture.replace(
           "    _aliased_value_expression:",
-          "    // oxlint-disable-next-line rule-to-test/alias-forwarding-inline\n    _aliased_value_expression:",
+          "    // eslint-disable-next-line rule-to-test/alias-forwarding-inline\n    _aliased_value_expression:",
         ),
       ),
       aliasForwardingCase(
         "alias-body suppression",
         aliasForwardingFixture.replace(
           "($) => alias($._value_expression, $.value_expression)",
-          "($) =>\n      // oxlint-disable-next-line rule-to-test/alias-forwarding-inline\n      alias($._value_expression, $.value_expression)",
+          "($) =>\n      // eslint-disable-next-line rule-to-test/alias-forwarding-inline\n      alias($._value_expression, $.value_expression)",
         ),
       ),
     ],
@@ -1828,7 +1828,7 @@ try {
           "unrelated suppression does not hide the suggestion",
           retainedInfixFixture.replace(
             "    _logical_operator:",
-            "    // oxlint-disable-next-line rule-to-test/other-rule\n    _logical_operator:",
+            "    // eslint-disable-next-line rule-to-test/other-rule\n    _logical_operator:",
           ),
         ),
         errors: [{ message: retainedInfixMessage }],
@@ -1958,21 +1958,21 @@ try {
         "suppressed selector",
         retainedInfixFixture.replace(
           "    _logical_operator:",
-          "    // oxlint-disable-next-line rule-to-test/infix-choice-inline\n    _logical_operator:",
+          "    // eslint-disable-next-line rule-to-test/infix-choice-inline\n    _logical_operator:",
         ),
       ),
       retainedInfixCase(
         "suppressed caller",
         retainedInfixFixture.replace(
           "    binary_expression_no_eq:",
-          "    // oxlint-disable-next-line rule-to-test/infix-choice-inline\n    binary_expression_no_eq:",
+          "    // eslint-disable-next-line rule-to-test/infix-choice-inline\n    binary_expression_no_eq:",
         ),
       ),
       retainedInfixCase(
         "suppressed infix use",
         retainedInfixFixture.replace(
           '    prec.left("logical",',
-          '    // oxlint-disable-next-line rule-to-test/infix-choice-inline\n    prec.left("logical",',
+          '    // eslint-disable-next-line rule-to-test/infix-choice-inline\n    prec.left("logical",',
         ),
       ),
     ],
@@ -2060,25 +2060,25 @@ new RuleTester().run("literal-compound-alias-boundary", literalCompoundAliasBoun
     literalAliasBoundaryFixture().replace("export default ({ kw }) => (", "const unrelated = ("),
     literalAliasBoundaryFixture().replace(
       "  __example:",
-      "  // oxlint-disable-next-line rule-to-test/literal-compound-alias-boundary\n  __example:",
+      "  // eslint-disable-next-line rule-to-test/literal-compound-alias-boundary\n  __example:",
     ),
     literalAliasBoundaryFixture().replace(
       "choice($.identifier",
-      "choice(\n// oxlint-disable-next-line rule-to-test/literal-compound-alias-boundary\n$.identifier",
+      "choice(\n// eslint-disable-next-line rule-to-test/literal-compound-alias-boundary\n$.identifier",
     ),
     literalAliasBoundaryFixture().replace(
       "  __example_bracketed_value:",
-      "  // oxlint-disable-next-line rule-to-test/literal-compound-alias-boundary\n  __example_bracketed_value:",
+      "  // eslint-disable-next-line rule-to-test/literal-compound-alias-boundary\n  __example_bracketed_value:",
     ),
     literalAliasBoundaryFixture().replace(
       "$.number_literal, alias",
-      "\n// oxlint-disable-next-line rule-to-test/literal-compound-alias-boundary\n$.number_literal, alias",
+      "\n// eslint-disable-next-line rule-to-test/literal-compound-alias-boundary\n$.number_literal, alias",
     ),
     literalAliasBoundaryFixture().replace(
       "alias($.__example_bracketed_value",
-      "\n// oxlint-disable-next-line rule-to-test/literal-compound-alias-boundary\nalias($.__example_bracketed_value",
+      "\n// eslint-disable-next-line rule-to-test/literal-compound-alias-boundary\nalias($.__example_bracketed_value",
     ),
-    `// oxlint-disable rule-to-test/literal-compound-alias-boundary
+    `/* eslint-disable rule-to-test/literal-compound-alias-boundary */
 ${literalAliasBoundaryFixture()}`,
     `export default grammar({ inline: ($) => [$[symbol]], rules: {
       __example: ($) => seq("EXAMPLE", field("value", choice($.identifier, $.number_literal, alias($.__example_bracketed_value, $.bracketed_value))), $._terminator),
@@ -2223,15 +2223,15 @@ new RuleTester().run("optional-flag-marker-prefix", optionalFlagMarkerPrefix, {
       .replace("$._kw_end),", "$._kw_end)),"),
     optionalFlagMarkerFixture().replace(
       "  __block:",
-      "  // oxlint-disable-next-line rule-to-test/optional-flag-marker-prefix\n  __block:",
+      "  // eslint-disable-next-line rule-to-test/optional-flag-marker-prefix\n  __block:",
     ),
     optionalFlagMarkerFixture().replace(
       "  __block_marker:",
-      "  // oxlint-disable-next-line rule-to-test/optional-flag-marker-prefix\n  __block_marker:",
+      "  // eslint-disable-next-line rule-to-test/optional-flag-marker-prefix\n  __block_marker:",
     ),
     optionalFlagMarkerFixture().replace(
       "seq(optional(alias",
-      "seq(\n// oxlint-disable-next-line rule-to-test/optional-flag-marker-prefix\noptional(alias",
+      "seq(\n// eslint-disable-next-line rule-to-test/optional-flag-marker-prefix\noptional(alias",
     ),
     optionalFlagMarkerFixture().replace("export default ({ kw }) => (", "const unrelated = ("),
     `export default ({ kw }) => ({
@@ -2342,11 +2342,11 @@ new RuleTester().run(
       ),
       privateKeywordChoiceFixture().replace(
         "  __keyword_selector:",
-        "  // oxlint-disable-next-line rule-to-test/multi-use-private-keyword-choice-inline\n  __keyword_selector:",
+        "  // eslint-disable-next-line rule-to-test/multi-use-private-keyword-choice-inline\n  __keyword_selector:",
       ),
       privateKeywordChoiceFixture().replace(
         "  option:",
-        "  // oxlint-disable-next-line rule-to-test/multi-use-private-keyword-choice-inline\n  option:",
+        "  // eslint-disable-next-line rule-to-test/multi-use-private-keyword-choice-inline\n  option:",
       ),
       `const value = { __keyword_selector: ($) => ${privateKeywordChoiceBody}, option: ($) => seq($.__keyword_selector, $.__keyword_selector) };`,
     ],
@@ -2359,7 +2359,7 @@ new RuleTester().run(
           seq(field("column", $.number_literal), $.__frame_column_keyword),
           seq($.__frame_column_keyword, field("column", $.__frame_expression)),
         ),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         __frame_column_keyword: ($) => choice($._kw_column, kw("COLUMNS"), kw("COL")),
       });`,
         errors: [
@@ -2464,7 +2464,7 @@ const originalNestedDatabaseEventSource = `export default ({ kw }) => ({
               field("event", $._kw_delete),
               $._kw_of,
               field("widget", alias($._frame_browse_menu_widget, $.widget_phrase)),
-              // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+              // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
               optional(alias(kw("ANYWHERE"), $.anywhere)),
               $.__on_trigger_action,
             ),
@@ -2528,11 +2528,11 @@ new RuleTester().run("nested-field-body-extraction", nestedFieldBodyExtraction, 
       .replace(")) });", "))) });"),
     nestedFieldBodyFixture().replace(
       "on_statement:",
-      "// oxlint-disable-next-line rule-to-test/nested-field-body-extraction\non_statement:",
+      "// eslint-disable-next-line rule-to-test/nested-field-body-extraction\non_statement:",
     ),
     nestedFieldBodyFixture().replace(
       nestedFieldBody,
-      `\n// oxlint-disable-next-line rule-to-test/nested-field-body-extraction\n${nestedFieldBody}`,
+      `\n// eslint-disable-next-line rule-to-test/nested-field-body-extraction\n${nestedFieldBody}`,
     ),
     `const value = seq($.__head, ${nestedFieldBody});`,
   ],
@@ -2619,11 +2619,11 @@ new RuleTester().run("optional-prefix-head-extraction", optionalPrefixHeadExtrac
       .replace("  ))),", "  )))),"),
     optionalPrefixHeadFixture().replace(
       "property_definition:",
-      "// oxlint-disable-next-line rule-to-test/optional-prefix-head-extraction\nproperty_definition:",
+      "// eslint-disable-next-line rule-to-test/optional-prefix-head-extraction\nproperty_definition:",
     ),
     optionalPrefixHeadFixture().replace(
       "repeat1(choice(",
-      "repeat1(\n// oxlint-disable-next-line rule-to-test/optional-prefix-head-extraction\nchoice(",
+      "repeat1(\n// eslint-disable-next-line rule-to-test/optional-prefix-head-extraction\nchoice(",
     ),
     "const value = choice(seq(optional($.__modifier), $._kw_get, optional($.__parameters), $.__tail), seq(optional($.__modifier), $._kw_set, optional($.__parameters), $.__tail));",
   ],
@@ -2696,16 +2696,16 @@ new RuleTester().run("nested-event-head-extraction", nestedEventHeadExtraction, 
     ),
     nestedEventHeadFixture().replace(
       "on_statement:",
-      "// oxlint-disable-next-line rule-to-test/nested-event-head-extraction\non_statement:",
+      "// eslint-disable-next-line rule-to-test/nested-event-head-extraction\non_statement:",
     ),
     nestedEventHeadFixture()
       .replace(
         "choice(\n",
-        "choice(\n// oxlint-disable-next-line rule-to-test/nested-event-head-extraction\n",
+        "choice(\n// eslint-disable-next-line rule-to-test/nested-event-head-extraction\n",
       )
       .replace(
         "seq($._kw_on, choice(",
-        "seq($._kw_on,\n// oxlint-disable-next-line rule-to-test/nested-event-head-extraction\nchoice(",
+        "seq($._kw_on,\n// eslint-disable-next-line rule-to-test/nested-event-head-extraction\nchoice(",
       ),
     'const value = choice(seq(field("event", $._kw_delete), $._kw_of, choice($.__action, seq($.widget, $.action))), seq(field("event", choice($._kw_create, $._kw_find)), $._kw_of, $.__action));',
   ],
@@ -2788,7 +2788,7 @@ new RuleTester().run(
       ),
       privateKeywordAliasChoiceFixture().replace(
         "    __accessor_modifier:",
-        "    // oxlint-disable-next-line rule-to-test/multi-use-private-keyword-alias-choice-inline\n    __accessor_modifier:",
+        "    // eslint-disable-next-line rule-to-test/multi-use-private-keyword-alias-choice-inline\n    __accessor_modifier:",
       ),
     ],
     invalid: [
@@ -2880,7 +2880,7 @@ new RuleTester().run("multi-use-private-keyword-field-inline", multiUsePrivateKe
       privateKeywordFieldFixture(undefined, undefined, `${metadata}: ($) => [$.__page_size],`),
     ),
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/multi-use-private-keyword-field-inline
+      // eslint-disable-next-line rule-to-test/multi-use-private-keyword-field-inline
       __page_size: ($) => seq($._kw_page_size, field("page_size", $._expression)),
       item: ($) => seq($.__page_size, $.__page_size),
     });`,
@@ -2965,7 +2965,7 @@ new RuleTester().run("precedence-keyword-alias-inline", precedenceKeywordAliasIn
     ),
     keywordAliasGrammar().replace(
       "__keyword_id:",
-      "// oxlint-disable-next-line rule-to-test/precedence-keyword-alias-inline\n__keyword_id:",
+      "// eslint-disable-next-line rule-to-test/precedence-keyword-alias-inline\n__keyword_id:",
     ),
     keywordAliasGrammar().replace("export default grammar(", "const unrelated = custom("),
   ],
@@ -3108,7 +3108,7 @@ new RuleTester().run("private-precedence-symbol-inline", privatePrecedenceSymbol
       .replace("prec.right($._expression)", "prec.right($.bridge)"),
     precedenceSymbolGrammar.replace(
       "__sample_value:",
-      "\n// oxlint-disable-next-line rule-to-test/private-precedence-symbol-inline\n__sample_value:",
+      "\n// eslint-disable-next-line rule-to-test/private-precedence-symbol-inline\n__sample_value:",
     ),
     ...["inline", "conflicts", "precedences", "supertypes", "externals"].map((metadata) =>
       precedenceSymbolGrammar
@@ -3253,15 +3253,15 @@ new RuleTester().run("optional-selector-body-inline", optionalSelectorBodyInline
     ),
     optionalSelectorBodyGrammar.replace(
       "__color_body:",
-      "\n// oxlint-disable-next-line rule-to-test/optional-selector-body-inline\n__color_body:",
+      "\n// eslint-disable-next-line rule-to-test/optional-selector-body-inline\n__color_body:",
     ),
     optionalSelectorBodyGrammar.replace(
       "__color_prefix:",
-      "\n// oxlint-disable-next-line rule-to-test/optional-selector-body-inline\n__color_prefix:",
+      "\n// eslint-disable-next-line rule-to-test/optional-selector-body-inline\n__color_prefix:",
     ),
     optionalSelectorBodyGrammar.replace(
       "optional($.__color_body)",
-      "\n// oxlint-disable-next-line rule-to-test/optional-selector-body-inline\noptional($.__color_body)",
+      "\n// eslint-disable-next-line rule-to-test/optional-selector-body-inline\noptional($.__color_body)",
     ),
     ...["inline", "conflicts", "precedences", "supertypes", "externals"].map((metadata) =>
       optionalSelectorBodyGrammar
@@ -3337,12 +3337,12 @@ new RuleTester().run("intra-rule-shared-choice", intraRuleSharedChoice, {
     ),
     `const unrelated = { sample: ($) => seq(${intraRuleOperandChoice}, ${intraRuleOperandChoice}) };`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/intra-rule-shared-choice
+      // eslint-disable-next-line rule-to-test/intra-rule-shared-choice
       sample: ($) => seq(${intraRuleOperandChoice}, ${intraRuleOperandChoice}),
     });`,
     `export default () => ({ sample: ($) => seq(
       ${intraRuleOperandChoice},
-      // oxlint-disable-next-line rule-to-test/intra-rule-shared-choice
+      // eslint-disable-next-line rule-to-test/intra-rule-shared-choice
       ${intraRuleOperandChoice},
     ) });`,
   ],
@@ -3403,7 +3403,7 @@ new RuleTester().run("choice-suffix-hoist", choiceSuffixHoist, {
       .replace("optional($.__passing))", "optional($.__passing)))"),
     choiceSuffixGrammar.replace(
       "__argument_body:",
-      "\n// oxlint-disable-next-line rule-to-test/choice-suffix-hoist\n__argument_body:",
+      "\n// eslint-disable-next-line rule-to-test/choice-suffix-hoist\n__argument_body:",
     ),
     choiceSuffixGrammar.replace("$.identifier", "optional($.identifier)"),
     choiceSuffixGrammar.replace("$.expression", "dynamic($)"),
@@ -3481,15 +3481,15 @@ new RuleTester().run("precedence-optional-marker-hoist", precedenceOptionalMarke
     ),
     precedenceMarkerGrammar().replace(
       "  __qualifier:",
-      "  // oxlint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n  __qualifier:",
+      "  // eslint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n  __qualifier:",
     ),
     precedenceMarkerGrammar().replace(
       "  root:",
-      "  // oxlint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n  root:",
+      "  // eslint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n  root:",
     ),
     precedenceMarkerGrammar().replace(
       "choice($.__qualifier",
-      "choice(\n// oxlint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n$.__qualifier",
+      "choice(\n// eslint-disable-next-line rule-to-test/precedence-optional-marker-hoist\n$.__qualifier",
     ),
     ...["inline", "conflicts", "precedences", "supertypes", "externals"].map(
       (metadata) =>
@@ -3526,7 +3526,6 @@ new RuleTester().run("precedence-optional-marker-hoist", precedenceOptionalMarke
   ],
 });
 
-RuleTester.describe = (_name, run) => run();
 RuleTester.it = (_name, run) => run();
 
 const mixedSymbolAliasChoice = `choice($.identifier, $.string_literal, $.number_literal, alias($._signed_number_literal, $.number_literal))`;
@@ -3547,7 +3546,7 @@ new RuleTester().run("shared-symbol-alias-choice-inline", sharedSymbolAliasChoic
     `export default grammar({ inline: ($) => [$._event_values], rules: { _event_values: ($) => ${mixedSymbolAliasChoice} } });`,
     `export default grammar({ conflicts: ($) => [[$._event_values, $.other]], rules: { _event_values: ($) => ${mixedSymbolAliasChoice} } });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-symbol-alias-choice-inline
+      // eslint-disable-next-line rule-to-test/shared-symbol-alias-choice-inline
       _event_values: ($) => ${mixedSymbolAliasChoice},
     });`,
   ],
@@ -3631,7 +3630,7 @@ new RuleTester().run("recursive-item-extraction", recursiveItemExtraction, {
     `export default () => ({ __items: ($) => seq(field("field", $.__items), optional($.flag), optional($.__items)) });`,
     `export default () => ({ __items: ($) => seq(field("field", $.name), optional($.__items)) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/recursive-item-extraction
+      // eslint-disable-next-line rule-to-test/recursive-item-extraction
       __items: ($) => ${compoundRecursiveItem},
     });`,
   ],
@@ -3658,7 +3657,7 @@ new RuleTester().run("recursive-choice-item-extraction", recursiveChoiceItemExtr
     `export default () => ({ _options: ($) => seq(choice(seq("A", $._options), $.b), optional($._options)) });`,
     `export default () => ({ _options: ($) => seq(${recursiveChoiceItem}, optional(seq(",", $._options))) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/recursive-choice-item-extraction
+      // eslint-disable-next-line rule-to-test/recursive-choice-item-extraction
       _options: ($) => prec.right(seq(${recursiveChoiceItem}, optional($._options))),
     });`,
   ],
@@ -3691,7 +3690,7 @@ new RuleTester().run("optional-block-body-extraction", optionalBlockBodyExtracti
     `export default () => ({ _block: ($) => seq("FOR", optional($.options), optional($.stream), optional($.body)) });`,
     `export default () => ({ _block: ($) => seq("FOR", optional($.options), optional($.stream), $._terminator) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/optional-block-body-extraction
+      // eslint-disable-next-line rule-to-test/optional-block-body-extraction
       _block: ($) => seq("FOR", optional($.options), optional($.stream), $.body),
     });`,
   ],
@@ -3720,7 +3719,7 @@ new RuleTester().run("common-suffix-head-extraction", commonSuffixHeadExtraction
     `export default () => ({ item: ($) => choice(seq($.a, $.tail), seq($.b, $.tail)) });`,
     `export default () => ({ item: ($) => token(choice(seq("A", optional(repeat1("x"))), seq("B", optional(repeat1("x"))))) });`,
     `export default () => ({ item: ($) =>
-      // oxlint-disable-next-line rule-to-test/common-suffix-head-extraction
+      // eslint-disable-next-line rule-to-test/common-suffix-head-extraction
       choice(seq($.a, ${formItemSuffix}), seq($.b, ${formItemSuffix})),
     });`,
   ],
@@ -3750,7 +3749,7 @@ new RuleTester().run("shared-precedence-sequence-inline", sharedPrecedenceSequen
     `export default () => ({ _space: ($) => prec.left(seq(kw("SPACE"), optional($._space))) });`,
     `export default () => ({ _space: ($) => prec.left(choice(kw("SPACE"), $.value)) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-precedence-sequence-inline
+      // eslint-disable-next-line rule-to-test/shared-precedence-sequence-inline
       _space: ($) => ${displaySpacePhrase},
     });`,
   ],
@@ -3786,7 +3785,7 @@ new RuleTester().run("shared-closing-delimiter-inline", sharedClosingDelimiterIn
     `export default () => ({ _value: ($) => seq($._value_prefix, ";") });`,
     `export default () => ({ _value: ($) => seq($._item, ")") });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-closing-delimiter-inline
+      // eslint-disable-next-line rule-to-test/shared-closing-delimiter-inline
       _value: ($) => seq($._value_prefix, ")"),
     });`,
   ],
@@ -3819,7 +3818,7 @@ new RuleTester().run("shared-keyword-field-inline", sharedKeywordFieldInline, {
     `export default () => ({ _value: ($) => seq(kw("TABLE-HANDLE"), field("value", choice($.a, $.b))) });`,
     `export default () => ({ _value: ($) => seq(kw("TABLE-HANDLE"), field("value", $._value)) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-keyword-field-inline
+      // eslint-disable-next-line rule-to-test/shared-keyword-field-inline
       _value: ($) => ${keywordFieldBody},
     });`,
   ],
@@ -3850,7 +3849,7 @@ new RuleTester().run("short-aliased-lexical-name", shortAliasedLexicalName, {
     `export default () => ({ __symbolic_routine_name: ($) => token(/[!#$%][a-z]*/), __symbolic_name: ($) => token(/x/), root: ($) => alias($.__symbolic_routine_name, $.identifier) });`,
     `export default grammar({ externals: ($) => [$.__symbolic_routine_name], rules: { __symbolic_routine_name: ($) => token(/[!#$%][a-z]*/), root: ($) => alias($.__symbolic_routine_name, $.identifier) } });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/short-aliased-lexical-name
+      // eslint-disable-next-line rule-to-test/short-aliased-lexical-name
       __symbolic_routine_name: ($) => token(/[!#$%][a-z]*/),
       root: ($) => alias($.__symbolic_routine_name, $.identifier),
     });`,
@@ -3910,7 +3909,7 @@ new RuleTester().run("shared-repetition", sharedRepetition, {
         .replace("RULE_NAME", "temp_table_definition")
         .replace(
           "repeat(",
-          "// oxlint-disable-next-line rule-to-test/shared-repetition\n    repeat(",
+          "// eslint-disable-next-line rule-to-test/shared-repetition\n    repeat(",
         ),
     },
     {
@@ -3955,7 +3954,7 @@ new RuleTester().run("shared-recursion", sharedRecursion, {
       name: "disabled recursion does not seed the cross-file candidate map",
       filename: "grammar/statements/buffer-copy.js",
       code: `export default () => ({
-        // oxlint-disable-next-line rule-to-test/shared-recursion
+        // eslint-disable-next-line rule-to-test/shared-recursion
         __buffer_copy_field_tail: ($) =>
           seq(optional(","), $._identifier_or_qualified_name, optional($.__buffer_copy_field_tail)),
       });`,
@@ -4126,7 +4125,7 @@ new RuleTester().run("shared-sequence", sharedSequence, {
       name: "disabled IMPORT phrase does not seed the cross-file candidate map",
       filename: "grammar/statements/import.js",
       code: `export default ({ kw }) => ({
-        // oxlint-disable-next-line rule-to-test/shared-sequence
+        // eslint-disable-next-line rule-to-test/shared-sequence
         __import_delimiter_phrase: ($) => seq(kw("DELIMITER"), field("delimiter", $.string_literal)),
       });`,
     },
@@ -4434,7 +4433,7 @@ new RuleTester().run("choice-subset", choiceSubset, {
     `export default () => ({ _small: ($) => choice(alias($.a, $.x), $.b), _large: ($) => choice(alias($.a, $.y), $.b, $.c) });`,
     `export default () => ({ _small: ($) => choice(token(/a/i), $.b), _large: ($) => choice(token(/b/i), $.b, $.c) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/choice-subset
+      // eslint-disable-next-line rule-to-test/choice-subset
       _small: ($) => choice($.a, $.b),
       _large: ($) => choice($.a, $.b, $.c),
     });`,
@@ -4542,7 +4541,7 @@ new RuleTester().run("sequence-subset", sequenceSubset, {
     `export default ({kw}) => ({ _value: ($) => seq(kw("COLUMN", {offset:3}), $.expression), root: ($) => seq($.name, kw("COLUMN", {offset:6}), $.expression) });`,
     `const unrelated = { _value: ($) => seq("=", $.expression), root: ($) => seq($.name, "=", $.expression) };`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/sequence-subset
+      // eslint-disable-next-line rule-to-test/sequence-subset
       _value: ($) => seq("=", $.expression),
       root: ($) => seq($.name, "=", $.expression),
     });`,
@@ -4624,11 +4623,11 @@ new RuleTester().run("recursive-tail-reuse", recursiveTailReuse, {
     `export default () => ({ _head: ($) => seq($.item, optional($._head)) });`,
     `const unrelated = { _head: ($) => seq($.item, optional($.__tail)), __tail: ($) => seq(",", $.item, optional($.__tail)) };`,
     `export default () => ({ _head: ($) => seq($.item, optional($.__tail)),
-      // oxlint-disable-next-line rule-to-test/recursive-tail-reuse
+      // eslint-disable-next-line rule-to-test/recursive-tail-reuse
       __tail: ($) => seq(",", $.item, optional($.__tail)),
     });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/recursive-tail-reuse
+      // eslint-disable-next-line rule-to-test/recursive-tail-reuse
       _head: ($) => seq($.item, optional($.__tail)),
       __tail: ($) => seq(",", $.item, optional($.__tail)),
     });`,
@@ -4692,7 +4691,7 @@ new RuleTester().run("keyword-reuse", keywordReuse, {
     `export default ({kw}) => ({ _not_keyword: ($) => kw("NOT"), root: ($) => alias(seq(optional(kw("NOT")), kw("CASE-SENSITIVE")), $.case_sensitive) });`,
     `const unrelated = { _keyword: ($) => kw("IN"), root: ($) => seq(kw("IN"), $.value) };`,
     `export default ({kw}) => ({
-      // oxlint-disable-next-line rule-to-test/keyword-reuse
+      // eslint-disable-next-line rule-to-test/keyword-reuse
       _keyword: ($) => kw("IN"),
       root: ($) => seq(kw("IN"), $.value),
     });`,
@@ -4785,7 +4784,7 @@ new RuleTester().run("shared-choice", sharedChoice, {
     `export default () => ({ first: ($) => choice(seq("X", $.first), $.b), second: ($) => choice(seq("X", $.first), $.b) });`,
     `const unrelated = { first: ($) => choice($.a, $.b), second: ($) => choice($.a, $.b) };`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-choice
+      // eslint-disable-next-line rule-to-test/shared-choice
       first: ($) => choice($.a, $.b),
       second: ($) => choice($.a, $.b),
     });`,
@@ -4871,7 +4870,7 @@ new RuleTester().run("forwarding-rule", forwardingRule, {
     `export default grammar({ supertypes: ($) => [$.__value], rules: { __value: ($) => $._expression, root: ($) => $.__value } });`,
     `const unrelated = { __value: ($) => $._expression, root: ($) => $.__value };`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/forwarding-rule
+      // eslint-disable-next-line rule-to-test/forwarding-rule
       __value: ($) => $._expression,
       root: ($) => $.__value,
     });`,
@@ -4931,7 +4930,7 @@ new RuleTester().run("single-use-choice", singleUseChoice, {
         `export default grammar({ ${metadata}: ($) => [$.__item], rules: { __item: ($) => choice($.a, $.b), root: ($) => $.__item } });`,
     ),
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/single-use-choice
+      // eslint-disable-next-line rule-to-test/single-use-choice
       __item: ($) => choice($.a, $.b),
       root: ($) => $.__item,
     });`,
@@ -4975,7 +4974,7 @@ new RuleTester().run("single-use-shared-choice-inline", singleUseSharedChoiceInl
     `export default grammar({ inline: ($) => [$._value], rules: { _value: ($) => choice($.a, $.b), first: ($) => $._value } });`,
     `export default grammar({ conflicts: ($) => [[$._value, $.other]], rules: { _value: ($) => choice($.a, $.b), first: ($) => $._value } });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/single-use-shared-choice-inline
+      // eslint-disable-next-line rule-to-test/single-use-shared-choice-inline
       _value: ($) => choice($.a, $.b),
       first: ($) => $._value,
     });`,
@@ -5000,7 +4999,7 @@ new RuleTester().run("shared-keyword-inline", sharedKeywordInline, {
     `export default () => ({ _keyword: ($) => kw("ONLY", options), root: ($) => $._keyword });`,
     `export default () => ({ _keyword: ($) => seq(kw("ONLY"), $.value), root: ($) => $._keyword });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-keyword-inline
+      // eslint-disable-next-line rule-to-test/shared-keyword-inline
       _keyword: ($) => kw("ONLY"),
       root: ($) => $._keyword,
     });`,
@@ -5027,7 +5026,7 @@ new RuleTester().run("single-use-shared-sequence-inline", singleUseSharedSequenc
     `export default grammar({ inline: ($) => [$._pair], rules: { _pair: ($) => seq($.a, $.b), first: ($) => $._pair } });`,
     `export default grammar({ conflicts: ($) => [[$._pair, $.other]], rules: { _pair: ($) => seq($.a, $.b), first: ($) => $._pair } });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/single-use-shared-sequence-inline
+      // eslint-disable-next-line rule-to-test/single-use-shared-sequence-inline
       _pair: ($) => seq($.a, $.b),
       first: ($) => $._pair,
     });`,
@@ -5051,7 +5050,7 @@ new RuleTester().run("shared-keyword-alias-choice-inline", sharedKeywordAliasCho
     `export default () => ({ _access: ($) => choice(alias(kw("PUBLIC"), $.public), alias(kw("PRIVATE"), $.private)) });`,
     `export default () => ({ _serialization: ($) => choice(alias(kw("A", options), $.flag), alias(kw("B"), $.flag)) });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/shared-keyword-alias-choice-inline
+      // eslint-disable-next-line rule-to-test/shared-keyword-alias-choice-inline
       _serialization: ($) => ${serializationChoice},
     });`,
   ],
@@ -5111,7 +5110,7 @@ new RuleTester().run("single-use-precedence", singleUsePrecedence, {
         `export default grammar({ ${metadata}: ($) => [$.__items], rules: { __items: ($) => prec.right(seq($.item, $.tail)), root: ($) => $.__items } });`,
     ),
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/single-use-precedence
+      // eslint-disable-next-line rule-to-test/single-use-precedence
       __items: ($) => prec.right(seq($.item, optional($.tail))),
       root: ($) => $.__items,
     });`,
@@ -5197,12 +5196,12 @@ new RuleTester().run("recursive-body-reuse", recursiveBodyReuse, {
     `const unrelated = { __items: ($) => ${recursiveItems}, root: ($) => choice($.record, ${recursiveItems}) };`,
     `export default () => ({ __items: ($) => ${recursiveItems}, duplicate: ($) => ${recursiveItems} });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/recursive-body-reuse
+      // eslint-disable-next-line rule-to-test/recursive-body-reuse
       __items: ($) => ${recursiveItems},
       root: ($) => choice($.record, ${recursiveItems}),
     });`,
     `export default () => ({ __items: ($) => ${recursiveItems}, root: ($) => choice($.record,
-      // oxlint-disable-next-line rule-to-test/recursive-body-reuse
+      // eslint-disable-next-line rule-to-test/recursive-body-reuse
       ${recursiveItems}),
     });`,
   ],
@@ -5272,11 +5271,11 @@ new RuleTester().run("list-head-extraction", listHeadExtraction, {
     `export default () => ({ root: ($) => alias(seq("(", $.item, optional($.__tail), ")"), $.list), __tail: ($) => seq(",", $.item, optional($.__tail)) });`,
     `const unrelated = { root: ($) => seq("(", $.item, optional($.__tail), ")"), __tail: ($) => seq(",", $.item, optional($.__tail)) };`,
     `export default () => ({ root: ($) => seq("(", $.item, optional($.__tail), ")"),
-      // oxlint-disable-next-line rule-to-test/list-head-extraction
+      // eslint-disable-next-line rule-to-test/list-head-extraction
       __tail: ($) => seq(",", $.item, optional($.__tail)),
     });`,
     `export default () => ({ root: ($) =>
-      // oxlint-disable-next-line rule-to-test/list-head-extraction
+      // eslint-disable-next-line rule-to-test/list-head-extraction
       seq("(", $.item, optional($.__tail), ")"),
       __tail: ($) => seq(",", $.item, optional($.__tail)),
     });`,
@@ -5352,7 +5351,7 @@ new RuleTester().run("single-use-keyword-sequence", singleUseKeywordSequence, {
         `export default grammar({ ${metadata}: ($) => [$.__clause], rules: { __clause: ($) => seq(kw("IN"), $.name), root: ($) => $.__clause } });`,
     ),
     `export default ({kw}) => ({
-      // oxlint-disable-next-line rule-to-test/single-use-keyword-sequence
+      // eslint-disable-next-line rule-to-test/single-use-keyword-sequence
       __clause: ($) => seq(kw("IN"), $.name),
       root: ($) => $.__clause,
     });`,
@@ -5426,7 +5425,7 @@ new RuleTester().run("phrase-alias-extraction", phraseAliasExtraction, {
       one: ($) => ${phraseAlias},
     }, other: { rules: { two: ($) => ${phraseAlias} } } });`,
     phraseAliasRules(`seq(
-      // oxlint-disable-next-line rule-to-test/phrase-alias-extraction
+      // eslint-disable-next-line rule-to-test/phrase-alias-extraction
       ${phraseAlias},
       ${phraseAlias}
     )`),
@@ -5553,7 +5552,7 @@ new RuleTester().run("alias-promotion", aliasPromotion, {
       name: "rule-specific suppression applies to the private definition",
       code: aliasPromotionRules().replace(
         "  __parameters:",
-        "  // oxlint-disable-next-line rule-to-test/alias-promotion\n  __parameters:",
+        "  // eslint-disable-next-line rule-to-test/alias-promotion\n  __parameters:",
       ),
     },
   ],
@@ -5675,7 +5674,7 @@ new RuleTester().run("shared-statement-alias", sharedStatementAlias, {
       name: "disabled occurrence does not seed the shared map",
       filename: "grammar/statements/class.js",
       code: statementAliasRules(`choice(
-      // oxlint-disable-next-line rule-to-test/shared-statement-alias
+      // eslint-disable-next-line rule-to-test/shared-statement-alias
       ${statementAlias}, $.other)`),
     },
     {
@@ -5785,7 +5784,7 @@ new RuleTester().run("single-use-optional-sequence", singleUseOptionalSequence, 
       name: "rule-specific suppression at the helper definition",
       code: optionalSequenceRules().replace(
         "  __item:",
-        "  // oxlint-disable-next-line rule-to-test/single-use-optional-sequence\n  __item:",
+        "  // eslint-disable-next-line rule-to-test/single-use-optional-sequence\n  __item:",
       ),
     },
   ],
@@ -5884,7 +5883,7 @@ new RuleTester().run("single-use-choice-sequence", singleUseChoiceSequence, {
       name: "rule-specific suppression applies to the helper definition",
       code: choiceSequenceRules().replace(
         "  __selection:",
-        "  // oxlint-disable-next-line rule-to-test/single-use-choice-sequence\n  __selection:",
+        "  // eslint-disable-next-line rule-to-test/single-use-choice-sequence\n  __selection:",
       ),
     },
   ],
@@ -5984,7 +5983,7 @@ new RuleTester().run("single-use-alias-sequence", singleUseAliasSequence, {
       name: "rule-specific suppression at the helper definition",
       code: aliasSequenceRules().replace(
         "  __items:",
-        "  // oxlint-disable-next-line rule-to-test/single-use-alias-sequence\n  __items:",
+        "  // eslint-disable-next-line rule-to-test/single-use-alias-sequence\n  __items:",
       ),
     },
   ],
@@ -6088,7 +6087,7 @@ new RuleTester().run("field-forwarding-rule", fieldForwardingRule, {
       name: "rule-specific suppression applies to the helper definition",
       code: fieldForwardingRules().replace(
         "  __widget:",
-        "  // oxlint-disable-next-line rule-to-test/field-forwarding-rule\n  __widget:",
+        "  // eslint-disable-next-line rule-to-test/field-forwarding-rule\n  __widget:",
       ),
     },
   ],
@@ -6189,7 +6188,7 @@ new RuleTester().run("field-choice-forwarding-rule", fieldChoiceForwardingRule, 
       name: "rule-specific suppression at the helper definition",
       code: fieldChoiceRules().replace(
         "  __handle:",
-        "  // oxlint-disable-next-line rule-to-test/field-choice-forwarding-rule\n  __handle:",
+        "  // eslint-disable-next-line rule-to-test/field-choice-forwarding-rule\n  __handle:",
       ),
     },
   ],
@@ -6283,7 +6282,7 @@ new RuleTester().run("single-use-precedence-clause", singleUsePrecedenceClause, 
       name: "rule-specific suppression applies to the helper definition",
       code: precedenceClauseRules().replace(
         "  __skip:",
-        "  // oxlint-disable-next-line rule-to-test/single-use-precedence-clause\n  __skip:",
+        "  // eslint-disable-next-line rule-to-test/single-use-precedence-clause\n  __skip:",
       ),
     },
   ],
@@ -6399,11 +6398,11 @@ new RuleTester().run("optional-list-head-extraction", optionalListHeadExtraction
     optionalHeadGrammar().replace("export default () => (", "const unrelated = ("),
     optionalHeadGrammar().replace(
       "  parameters:",
-      "  // oxlint-disable-next-line rule-to-test/optional-list-head-extraction\n  parameters:",
+      "  // eslint-disable-next-line rule-to-test/optional-list-head-extraction\n  parameters:",
     ),
     optionalHeadGrammar().replace(
       "  __tail:",
-      "  // oxlint-disable-next-line rule-to-test/optional-list-head-extraction\n  __tail:",
+      "  // eslint-disable-next-line rule-to-test/optional-list-head-extraction\n  __tail:",
     ),
   ],
   invalid: [
@@ -6488,7 +6487,7 @@ new RuleTester().run("single-use-field-choice-sequence", singleUseFieldChoiceSeq
     fieldChoiceSequenceGrammar().replace("export default ({kw}) => (", "const unrelated = ("),
     fieldChoiceSequenceGrammar().replace(
       "  __branch:",
-      "  // oxlint-disable-next-line rule-to-test/single-use-field-choice-sequence\n  __branch:",
+      "  // eslint-disable-next-line rule-to-test/single-use-field-choice-sequence\n  __branch:",
     ),
   ],
   invalid: [
@@ -6586,7 +6585,7 @@ new RuleTester().run("shared-expression-alias", sharedExpressionAlias, {
     {
       filename: "grammar/statements/run.js",
       code: expressionAliasRules(`choice(
-        // oxlint-disable-next-line rule-to-test/shared-expression-alias
+        // eslint-disable-next-line rule-to-test/shared-expression-alias
         ${expressionAlias}, $.other)`),
     },
     {
@@ -6713,7 +6712,7 @@ new RuleTester().run("shared-item-alias", sharedItemAlias, {
     {
       filename: "grammar/statements/menu.js",
       code: itemAliasRules(`choice(
-      // oxlint-disable-next-line rule-to-test/shared-item-alias
+      // eslint-disable-next-line rule-to-test/shared-item-alias
       ${itemAlias}, $.other)`),
     },
     {
@@ -6852,11 +6851,11 @@ new RuleTester().run("shared-field-body", sharedFieldBody, {
 
 for (const suppressed of [
   `export default () => ({
-    // oxlint-disable-next-line rule-to-test/shared-field-body
+    // eslint-disable-next-line rule-to-test/shared-field-body
     __set_record_body: ($) => ${recordBody},
   });`,
   `export default () => ({__set_record_body: ($) =>
-    // oxlint-disable-next-line rule-to-test/shared-field-body
+    // eslint-disable-next-line rule-to-test/shared-field-body
     ${recordBody}
   });`,
 ]) {
@@ -6959,12 +6958,12 @@ new RuleTester().run("optional-modifier-field", optionalModifierField, {
     `const a = grammar({rules: {first: ($) => seq(${modifierFieldPair})}}); const b = grammar({rules: {second: ($) => seq(${modifierFieldPair})}});`,
     `const unrelated = {first: ($) => seq(${modifierFieldPair}), second: ($) => seq(${modifierFieldPair})};`,
     `export default ({kw}) => ({
-      // oxlint-disable-next-line rule-to-test/optional-modifier-field
+      // eslint-disable-next-line rule-to-test/optional-modifier-field
       first: ($) => seq(${modifierFieldPair}),
       second: ($) => seq(${modifierFieldPair}),
     });`,
     `export default ({kw}) => ({first: ($) => seq(
-      // oxlint-disable-next-line rule-to-test/optional-modifier-field
+      // eslint-disable-next-line rule-to-test/optional-modifier-field
       ${modifierFieldPair}), second: ($) => seq(${modifierFieldPair})});`,
     modifierFieldRules(
       "seq(optional($._as_keyword), $.__type)",
@@ -7057,7 +7056,7 @@ new RuleTester().run("single-use-precedence-value", singleUsePrecedenceValue, {
     `const a = grammar({rules: {root: ($) => $.__item}}); const b = grammar({rules: {__item: ($) => ${precedenceValueBody}}});`,
     `const unrelated = {root: ($) => $.__item, __item: ($) => ${precedenceValueBody}};`,
     `export default () => ({root: ($) => $.__item,
-      // oxlint-disable-next-line rule-to-test/single-use-precedence-value
+      // eslint-disable-next-line rule-to-test/single-use-precedence-value
       __item: ($) => ${precedenceValueBody}});`,
   ],
   invalid: [
@@ -7138,7 +7137,7 @@ new RuleTester().run("single-use-choice-alias-sequence", singleUseChoiceAliasSeq
     `const a = grammar({rules: {root: ($) => $.__item}}); const b = grammar({rules: {__item: ($) => ${choiceAliasBody}}});`,
     `const unrelated = {root: ($) => $.__item, __item: ($) => ${choiceAliasBody}};`,
     `export default ({kw}) => ({root: ($) => $.__item,
-      // oxlint-disable-next-line rule-to-test/single-use-choice-alias-sequence
+      // eslint-disable-next-line rule-to-test/single-use-choice-alias-sequence
       __item: ($) => ${choiceAliasBody}});`,
   ],
   invalid: [
@@ -7223,12 +7222,12 @@ new RuleTester().run("shared-field-chunk", sharedFieldChunk, {
     `const a = grammar({rules: {first: ($) => seq("FUNCTION", ${signatureChunk})}}); const b = grammar({rules: {second: ($) => seq(${signatureChunk}, $.tail)}});`,
     `const unrelated = {first: ($) => seq("FUNCTION", ${signatureChunk}), second: ($) => seq(${signatureChunk}, $.tail)};`,
     `export default ({kw}) => ({
-      // oxlint-disable-next-line rule-to-test/shared-field-chunk
+      // eslint-disable-next-line rule-to-test/shared-field-chunk
       first: ($) => seq("FUNCTION", ${signatureChunk}),
       second: ($) => seq(${signatureChunk}, $.tail),
     });`,
     `export default ({kw}) => ({first: ($) => seq("FUNCTION",
-      // oxlint-disable-next-line rule-to-test/shared-field-chunk
+      // eslint-disable-next-line rule-to-test/shared-field-chunk
       ${signatureChunk}), second: ($) => seq(${signatureChunk}, $.tail)});`,
     `export default ({kw}) => ({__signature: ($) => seq(${signatureChunk}), first: ($) => seq("FUNCTION", $.__signature, $.a), second: ($) => seq($.__signature, $.b)});`,
   ],
@@ -7324,11 +7323,11 @@ new RuleTester().run("choice-list-head-extraction", choiceListHeadExtraction, {
     choiceHeadGrammar().replace("export default ({kw}) => (", "const unrelated = ("),
     choiceHeadGrammar().replace(
       "  root:",
-      "  // oxlint-disable-next-line rule-to-test/choice-list-head-extraction\n  root:",
+      "  // eslint-disable-next-line rule-to-test/choice-list-head-extraction\n  root:",
     ),
     choiceHeadGrammar().replace(
       "  __tail:",
-      "  // oxlint-disable-next-line rule-to-test/choice-list-head-extraction\n  __tail:",
+      "  // eslint-disable-next-line rule-to-test/choice-list-head-extraction\n  __tail:",
     ),
   ],
   invalid: [
@@ -7417,11 +7416,11 @@ new RuleTester().run("field-list-head-extraction", fieldListHeadExtraction, {
     fieldHeadGrammar().replace("export default () => (", "const unrelated = ("),
     fieldHeadGrammar().replace(
       "  root:",
-      "  // oxlint-disable-next-line rule-to-test/field-list-head-extraction\n  root:",
+      "  // eslint-disable-next-line rule-to-test/field-list-head-extraction\n  root:",
     ),
     fieldHeadGrammar().replace(
       "  __tail:",
-      "  // oxlint-disable-next-line rule-to-test/field-list-head-extraction\n  __tail:",
+      "  // eslint-disable-next-line rule-to-test/field-list-head-extraction\n  __tail:",
     ),
   ],
   invalid: [
@@ -7514,7 +7513,7 @@ new RuleTester().run("precedence-list-head-extraction", precedenceListHeadExtrac
     ...["root", "__tail"].map((name) =>
       precedenceHeadGrammar().replace(
         `  ${name}:`,
-        `  // oxlint-disable-next-line rule-to-test/precedence-list-head-extraction\n  ${name}:`,
+        `  // eslint-disable-next-line rule-to-test/precedence-list-head-extraction\n  ${name}:`,
       ),
     ),
   ],
@@ -7632,7 +7631,7 @@ new RuleTester().run("ordered-optional-chain", orderedOptionalChain, {
     ...["root", "__tail"].map((name) =>
       orderedChainGrammar().replace(
         `  ${name}:`,
-        `  // oxlint-disable-next-line rule-to-test/ordered-optional-chain\n  ${name}:`,
+        `  // eslint-disable-next-line rule-to-test/ordered-optional-chain\n  ${name}:`,
       ),
     ),
   ],
@@ -7712,7 +7711,7 @@ new RuleTester().run("single-use-delimited-sequence", singleUseDelimitedSequence
     ...["root", "__args"].map((name) =>
       delimitedSequenceGrammar().replace(
         `  ${name}:`,
-        `  // oxlint-disable-next-line rule-to-test/single-use-delimited-sequence\n  ${name}:`,
+        `  // eslint-disable-next-line rule-to-test/single-use-delimited-sequence\n  ${name}:`,
       ),
     ),
   ],
@@ -7800,7 +7799,7 @@ new RuleTester().run("closing-delimiter-wrapper", closingDelimiterWrapper, {
     ...["first", "__wrapped"].map((name) =>
       closingWrapperGrammar().replace(
         `  ${name}:`,
-        `  // oxlint-disable-next-line rule-to-test/closing-delimiter-wrapper\n  ${name}:`,
+        `  // eslint-disable-next-line rule-to-test/closing-delimiter-wrapper\n  ${name}:`,
       ),
     ),
   ],
@@ -7840,7 +7839,7 @@ new RuleTester().run("closing-delimiter-wrapper", closingDelimiterWrapper, {
       name: "prefix suppression for another transformation",
       code: closingWrapperGrammar().replace(
         "  __prefix:",
-        "  // oxlint-disable-next-line rule-to-test/single-use-sequence\n  __prefix:",
+        "  // eslint-disable-next-line rule-to-test/single-use-sequence\n  __prefix:",
       ),
       errors: [closingWrapperError],
     },
@@ -7891,7 +7890,7 @@ for (const code of [
   ),
   commaFieldTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-comma-field\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-comma-field\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -7940,7 +7939,7 @@ new RuleTester().run("shared-comma-field", sharedCommaField, {
       ...commaSeedCase,
       code: commaFieldSeed.replace(
         "first:",
-        "\n// oxlint-disable-next-line rule-to-test/shared-comma-field\nfirst:",
+        "\n// eslint-disable-next-line rule-to-test/shared-comma-field\nfirst:",
       ),
     },
     commaTargetCase(commaFieldTarget),
@@ -7976,7 +7975,7 @@ new RuleTester().run("recursive-continuation-inline", recursiveContinuationInlin
     ...["_tail", "__head"].map((name) =>
       continuationGrammar().replace(
         `${name}:`,
-        `\n// oxlint-disable-next-line rule-to-test/recursive-continuation-inline\n${name}:`,
+        `\n// eslint-disable-next-line rule-to-test/recursive-continuation-inline\n${name}:`,
       ),
     ),
   ],
@@ -8022,7 +8021,7 @@ new RuleTester().run("single-use-field-choice", singleUseFieldChoice, {
     ...["root", "_sizes"].map((name) =>
       fieldChoiceGrammar().replace(
         `${name}:`,
-        `\n// oxlint-disable-next-line rule-to-test/single-use-field-choice\n${name}:`,
+        `\n// eslint-disable-next-line rule-to-test/single-use-field-choice\n${name}:`,
       ),
     ),
   ],
@@ -8066,7 +8065,7 @@ new RuleTester().run("nullable-slot-list", nullableSlotList, {
     ...["root", "_slots"].map((name) =>
       slotListGrammar.replace(
         `${name}:`,
-        `\n// oxlint-disable-next-line rule-to-test/nullable-slot-list\n${name}:`,
+        `\n// eslint-disable-next-line rule-to-test/nullable-slot-list\n${name}:`,
       ),
     ),
   ],
@@ -8101,7 +8100,7 @@ for (const code of [
   ),
   continuationTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-comma-continuation\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-comma-continuation\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8132,7 +8131,7 @@ new RuleTester().run("shared-comma-continuation", sharedCommaContinuation, {
       ...continuationSeed,
       code: continuationSeed.code.replace(
         "first:",
-        "\n// oxlint-disable-next-line rule-to-test/shared-comma-continuation\nfirst:",
+        "\n// eslint-disable-next-line rule-to-test/shared-comma-continuation\nfirst:",
       ),
     },
     { filename: "grammar/phrases/on-stop.js", code: continuationTarget },
@@ -8175,7 +8174,7 @@ new RuleTester().run("optional-repetition-inline", optionalRepetitionInline, {
     ...["root", "__options"].map((name) =>
       optionalRepeatGrammar.replace(
         `${name}:`,
-        `\n// oxlint-disable-next-line rule-to-test/optional-repetition-inline\n${name}:`,
+        `\n// eslint-disable-next-line rule-to-test/optional-repetition-inline\n${name}:`,
       ),
     ),
   ],
@@ -8214,7 +8213,7 @@ for (const code of [
   ),
   blockCloseTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-block-close\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-block-close\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8259,7 +8258,7 @@ for (const code of [
   ),
   declarationTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-declaration-tail\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-declaration-tail\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8322,7 +8321,7 @@ new RuleTester().run("short-private-prefix", shortPrivatePrefix, {
       filename: "grammar/statements/assign.js",
       code: privatePrefixGrammar.replace(
         "__assign_statement_prefix:",
-        "\n// oxlint-disable-next-line rule-to-test/short-private-prefix\n__assign_statement_prefix:",
+        "\n// eslint-disable-next-line rule-to-test/short-private-prefix\n__assign_statement_prefix:",
       ),
     },
   ],
@@ -8353,7 +8352,7 @@ for (const code of [
   statusTarget.replace('kw("PROC-STATUS")', "getValue($)"),
   statusTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-assignment-clause\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-assignment-clause\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8405,7 +8404,7 @@ for (const code of [
   ),
   delimiterTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-delimiter-field-prefix\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-delimiter-field-prefix\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8453,7 +8452,7 @@ for (const code of [
   ),
   valuedTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-valued-fragment\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-valued-fragment\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8504,7 +8503,7 @@ new RuleTester().run("single-use-field-sequence", singleUseFieldSequence, {
     fieldSequenceGrammar.replaceAll("__else_clause", "__else_body"),
     fieldSequenceGrammar.replace(
       "__else_clause:",
-      "\n// oxlint-disable-next-line rule-to-test/single-use-field-sequence\n__else_clause:",
+      "\n// eslint-disable-next-line rule-to-test/single-use-field-sequence\n__else_clause:",
     ),
     'export default grammar({inline: ($) => [$.__tail], rules: {root: ($) => field("x", $.__tail), __tail: ($) => seq("=", $.value)}});',
   ],
@@ -8550,7 +8549,7 @@ new RuleTester().run("redundant-inherited-field", redundantInheritedField, {
     inheritedFieldGrammar.replace('field("field", $.__item)', 'token(field("field", $.__item))'),
     inheritedFieldGrammar.replace(
       "__item:",
-      "\n// oxlint-disable-next-line rule-to-test/redundant-inherited-field\n__item:",
+      "\n// eslint-disable-next-line rule-to-test/redundant-inherited-field\n__item:",
     ),
     'export default grammar({inline: ($) => [$.__item], rules: {root: ($) => field("field", $.__item), __item: ($) => seq(field("field", $.name), $.suffix)}});',
   ],
@@ -8594,7 +8593,7 @@ for (const code of [
   ),
   fieldMarkerTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-field-marker\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-field-marker\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8653,7 +8652,7 @@ new RuleTester().run("choice-product-extraction", choiceProductExtraction, {
     productGrammar.replace(productSequence, `field("body", ${productSequence})`),
     productGrammar.replace(
       "__seek_prefix:",
-      "\n// oxlint-disable-next-line rule-to-test/choice-product-extraction\n__seek_prefix:",
+      "\n// eslint-disable-next-line rule-to-test/choice-product-extraction\n__seek_prefix:",
     ),
     `const ordinary = ($) => ${productSequence};`,
   ],
@@ -8701,11 +8700,11 @@ new RuleTester().run("closing-delimiter-hoist", closingDelimiterHoist, {
     aliasedClosingHoistGrammar.replace('seq("(", $.argument', 'seq("[", $.argument'),
     aliasedClosingHoistGrammar.replace(
       "__arguments:",
-      "\n// oxlint-disable-next-line rule-to-test/closing-delimiter-hoist\n__arguments:",
+      "\n// eslint-disable-next-line rule-to-test/closing-delimiter-hoist\n__arguments:",
     ),
     aliasedClosingHoistGrammar.replace(
       "call:",
-      "\n// oxlint-disable-next-line rule-to-test/closing-delimiter-hoist\ncall:",
+      "\n// eslint-disable-next-line rule-to-test/closing-delimiter-hoist\ncall:",
     ),
     'export default grammar({inline: ($) => [$.__arguments], rules: {call: ($) => alias($.__arguments, $.arguments), __arguments: ($) => seq("(", $.argument, ")")}});',
     'export default () => ({a: ($) => alias($.__arguments, $.arguments), b: ($) => alias($.__arguments, $.arguments), __arguments: ($) => seq("(", $.argument, ")")});',
@@ -8731,7 +8730,7 @@ new RuleTester().run("closing-delimiter-hoist", closingDelimiterHoist, {
     closingHoistGrammar.replaceAll("__extent", "__extent_body"),
     closingHoistGrammar.replace(
       "__extent:",
-      "\n// oxlint-disable-next-line rule-to-test/closing-delimiter-hoist\n__extent:",
+      "\n// eslint-disable-next-line rule-to-test/closing-delimiter-hoist\n__extent:",
     ),
     'export default grammar({inline: ($) => [$.__extent], rules: {a: ($) => $.__extent, b: ($) => $.__extent, __extent: ($) => seq("[", $.n, "]")}});',
   ],
@@ -8795,7 +8794,7 @@ for (const code of [
   forwardedAliasTarget.replace("prec.right", "prec.dynamic.bind(null, 1)"),
   forwardedAliasTarget.replace(
     "case_body:",
-    "\n// oxlint-disable-next-line rule-to-test/forwarded-alias-reuse\ncase_body:",
+    "\n// eslint-disable-next-line rule-to-test/forwarded-alias-reuse\ncase_body:",
   ),
 ]) {
   resetSharingCandidates();
@@ -8879,7 +8878,7 @@ new RuleTester().run("recursive-item-inline", recursiveItemInline, {
     ),
     recursiveItemGrammar.replace(
       "_pair:",
-      "\n// oxlint-disable-next-line rule-to-test/recursive-item-inline\n_pair:",
+      "\n// eslint-disable-next-line rule-to-test/recursive-item-inline\n_pair:",
     ),
     'export default grammar({inline: ($) => [$._pair], rules: {_pairs: ($) => seq($._pair, optional(seq(",", $._pairs))), _pair: ($) => seq(field("label", $.x), ",", field("value", $.x))}});',
   ],
@@ -8912,7 +8911,7 @@ new RuleTester().run("left-recursive-list", leftRecursiveList, {
     ),
     leftRecursiveListGrammar.replace(
       "__records:",
-      "\n// oxlint-disable-next-line rule-to-test/left-recursive-list\n__records:",
+      "\n// eslint-disable-next-line rule-to-test/left-recursive-list\n__records:",
     ),
     'export default grammar({inline: ($) => [$.__records], rules: {__records: ($) => seq($.record, repeat(seq(",", $.record)))}});',
     'export default () => ({__records: ($) => seq(field("first", $.record), repeat(seq(",", field("next", $.record))))});',
@@ -8955,7 +8954,7 @@ for (const code of [
   ),
   repeatedSignatureTarget.replace(
     "second:",
-    "\n// oxlint-disable-next-line rule-to-test/shared-repeated-signature\nsecond:",
+    "\n// eslint-disable-next-line rule-to-test/shared-repeated-signature\nsecond:",
   ),
 ]) {
   resetSharingCandidates();
@@ -9002,7 +9001,7 @@ new RuleTester().run("inline-keyword-owner", inlineKeywordOwner, {
     `const unrelated = { first: ($) => seq(kw("PROCEDURE"), kw("PROCEDURE")) };`,
     `export default () => ({ first: ($) => token(seq(kw("PROCEDURE"), kw("PROCEDURE"))) });`,
     `export default () => ({ first: ($) => seq(
-      // oxlint-disable-next-line rule-to-test/inline-keyword-owner
+      // eslint-disable-next-line rule-to-test/inline-keyword-owner
       kw("PROCEDURE"),
       kw("PROCEDURE"), kw("PROCEDURE")),
     });`,
@@ -9042,7 +9041,7 @@ new RuleTester().run("inline-keyword-owner", inlineKeywordOwner, {
     {
       filename: "grammar/statements/delete.js",
       code: `export default () => ({ first: ($) => seq(
-        // oxlint-disable-next-line rule-to-test/inline-keyword-owner
+        // eslint-disable-next-line rule-to-test/inline-keyword-owner
         kw("PROCEDURE"), $.handle) });`,
     },
     {
@@ -9071,7 +9070,7 @@ new RuleTester().run("multi-use-private-choice-inline", multiUsePrivateChoiceInl
     `export default grammar({ conflicts: ($) => [[$.__name, $.other]], rules: { __name: ($) => choice($.identifier, $.preprocessor_name), first: ($) => seq($.__name, $.__name) } });`,
     `export default grammar({ precedences: ($) => [[$.__name, $.other]], rules: { __name: ($) => choice($.identifier, $.preprocessor_name), first: ($) => seq($.__name, $.__name) } });`,
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/multi-use-private-choice-inline
+      // eslint-disable-next-line rule-to-test/multi-use-private-choice-inline
       __name: ($) => choice($.identifier, $.preprocessor_name),
       first: ($) => seq($.__name, $.__name),
     });`,
@@ -9128,8 +9127,6 @@ try {
   rmSync(inlineFixture, { recursive: true, force: true });
 }
 
-console.log("✓ Optimizer lint plugin tests passed successfully");
-
 const optionalTailChoice = (head = "$.head", tail = "$.tail") =>
   `choice(seq(${head}, optional(${tail})), ${tail})`;
 const optionalTailGrammar = (body, use = "optional($.__options)") =>
@@ -9157,10 +9154,10 @@ new RuleTester().run("optional-tail-choice-collapse", optionalTailChoiceCollapse
     optionalTailGrammar(optionalTailChoice()).replaceAll("__options", "options"),
     `export default grammar({ conflicts: ($) => [[$.__options]], rules: { statement: ($) => seq("START", optional($.__options), "."), __options: ($) => ${optionalTailChoice()} } });`,
     `export default () => ({ statement: ($) => seq("START", optional($.__options), "."),
-      // oxlint-disable-next-line rule-to-test/optional-tail-choice-collapse
+      // eslint-disable-next-line rule-to-test/optional-tail-choice-collapse
       __options: ($) => ${optionalTailChoice()} });`,
     `export default () => ({ statement: ($) => seq("START",
-      // oxlint-disable-next-line rule-to-test/optional-tail-choice-collapse
+      // eslint-disable-next-line rule-to-test/optional-tail-choice-collapse
       optional($.__options), "."), __options: ($) => ${optionalTailChoice()} });`,
   ],
   invalid: [
@@ -9258,7 +9255,7 @@ new RuleTester().run("optional-tail-choice-collapse", optionalTailChoiceCollapse
     ].map((start) =>
       modularOptionalChoiceSibling().replace(
         start,
-        `\n// oxlint-disable-next-line rule-to-test/optional-tail-choice-collapse\n${start}`,
+        `\n// eslint-disable-next-line rule-to-test/optional-tail-choice-collapse\n${start}`,
       ),
     ),
   ],
@@ -9343,7 +9340,7 @@ new RuleTester().run("short-shared-category-name", shortSharedCategoryName, {
         rules: { ${sharedCategoryName}: ($) => choice($.identifier, $.qualified_name) } });`,
     ),
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/short-shared-category-name
+      // eslint-disable-next-line rule-to-test/short-shared-category-name
       ${sharedCategoryName}: ($) => choice($.identifier, $.qualified_name),
     });`,
   ],
@@ -9400,7 +9397,7 @@ new RuleTester().run("short-keyword-helper-name", shortKeywordHelperName, {
         `export default grammar({ ${key}: ($) => [$._procedure_keyword], rules: { _procedure_keyword: ($) => kw("PROCEDURE") } });`,
     ),
     `export default () => ({
-      // oxlint-disable-next-line rule-to-test/short-keyword-helper-name
+      // eslint-disable-next-line rule-to-test/short-keyword-helper-name
       _procedure_keyword: ($) => kw("PROCEDURE"),
     });`,
   ],
@@ -9423,7 +9420,7 @@ new RuleTester().run("short-keyword-helper-name", shortKeywordHelperName, {
 
 const originalAsLikeChoice = `choice(
   seq($._kw_as, $._class_type),
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence
   seq($._kw_like, field("like", $._qualified_identifier)),
 )`;
 const clauseBoundaryFixture = (
@@ -9476,11 +9473,11 @@ new RuleTester().run("inline-clause-choice-boundary", inlineClauseChoiceBoundary
     ].map((use) => clauseBoundaryFixture(undefined, undefined, true, "", `root: ($) => ${use},`)),
     clauseBoundaryFixture().replace(
       "_as_like: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-clause-choice-boundary\n_as_like: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-clause-choice-boundary\n_as_like: ($)",
     ),
     clauseBoundaryFixture().replace(
       "=> choice(",
-      "=>\n// oxlint-disable-next-line rule-to-test/inline-clause-choice-boundary\nchoice(",
+      "=>\n// eslint-disable-next-line rule-to-test/inline-clause-choice-boundary\nchoice(",
     ),
     `const unrelated = { _as_like: ($) => ${originalAsLikeChoice} };`,
   ],
@@ -9614,15 +9611,15 @@ new RuleTester().run(
       ),
       precedenceValuedChoiceFixture().replace(
         "_color_font_option: ($)",
-        "// oxlint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\n_color_font_option: ($)",
+        "// eslint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\n_color_font_option: ($)",
       ),
       precedenceValuedChoiceFixture().replace(
         '=> prec("color_font_value",',
-        '=>\n// oxlint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\nprec("color_font_value",',
+        '=>\n// eslint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\nprec("color_font_value",',
       ),
       precedenceValuedChoiceFixture().replace(
         'prec("color_font_value", choice(',
-        'prec("color_font_value",\n// oxlint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\nchoice(',
+        'prec("color_font_value",\n// eslint-disable-next-line rule-to-test/inline-precedence-valued-choice-boundary\nchoice(',
       ),
       `const unrelated = { _color_font_option: ($) => prec("color_font_value", ${originalColorFontChoice}) };`,
     ],
@@ -9743,11 +9740,11 @@ new RuleTester().run("inline-literal-choice-boundary", inlineLiteralChoiceBounda
     ),
     literalBoundaryFixture().replace(
       "__format_radio_set_value: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-literal-choice-boundary\n__format_radio_set_value: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-literal-choice-boundary\n__format_radio_set_value: ($)",
     ),
     literalBoundaryFixture().replace(
       "=> choice(",
-      "=>\n// oxlint-disable-next-line rule-to-test/inline-literal-choice-boundary\nchoice(",
+      "=>\n// eslint-disable-next-line rule-to-test/inline-literal-choice-boundary\nchoice(",
     ),
     `const unrelated = ${originalFormatScalarChoice};`,
   ],
@@ -9852,7 +9849,7 @@ new RuleTester().run("inline-valued-choice-boundary", inlineValuedChoiceBoundary
     valuedBoundaryFixture(valuedInlineChoice.replace("$._validate", "prec(priority, $.value)")),
     valuedBoundaryFixture().replace(
       "_options: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-valued-choice-boundary\n_options: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-valued-choice-boundary\n_options: ($)",
     ),
     `const value = ${valuedInlineChoice};`,
   ],
@@ -9915,7 +9912,7 @@ new RuleTester().run("inline-dispatcher-boundary", inlineDispatcherBoundary, {
     inlineBoundaryFixture("choice($.a, $.b)"),
     inlineBoundaryFixture('choice($.a, $.b, $.c, $.d, $.e, $.f, $.g, seq("(", $.value, ")"))'),
     `export default grammar({ inline: ($) => [$._dispatch], rules: {
-      // oxlint-disable-next-line rule-to-test/inline-dispatcher-boundary
+      // eslint-disable-next-line rule-to-test/inline-dispatcher-boundary
       _dispatch: ($) => ${broadInlineChoice}
     } });`,
   ],
@@ -10083,14 +10080,14 @@ try {
       "property suppression",
       originalScopedWorkfile.replace(
         "  __workfile_prefix:",
-        "  // oxlint-disable-next-line rule-to-test/shared-scoped-declaration-head\n  __workfile_prefix:",
+        "  // eslint-disable-next-line rule-to-test/shared-scoped-declaration-head\n  __workfile_prefix:",
       ),
     ],
     [
       "sequence suppression",
       originalScopedWorkfile.replace(
         "    seq($._kw_define",
-        "    // oxlint-disable-next-line rule-to-test/shared-scoped-declaration-head\n    seq($._kw_define",
+        "    // eslint-disable-next-line rule-to-test/shared-scoped-declaration-head\n    seq($._kw_define",
       ),
     ],
     [
@@ -10137,7 +10134,7 @@ try {
     false,
     originalScopedWorkTable.replace(
       "  __work_table_prefix:",
-      "  // oxlint-disable-next-line rule-to-test/shared-scoped-declaration-head\n  __work_table_prefix:",
+      "  // eslint-disable-next-line rule-to-test/shared-scoped-declaration-head\n  __work_table_prefix:",
     ),
   );
   scopedHeadPair(
@@ -10157,7 +10154,7 @@ const originalInfixFactory = `export default grammar({
   inline: ($) => [$.__additive_operator],
   rules: {
     binary_expression: ($) => binary_expression($, $._expression, $._comparison_operator),
-    // oxlint-disable-next-line tree-sitter-optimize/shared-choice
+    // eslint-disable-next-line tree-sitter-optimize/shared-choice
     __additive_operator: ($) => choice("+", "-"),
     binary_expression_no_eq: ($) =>
       binary_expression($, $._statement_expression, $._comparison_operator_no_eq),
@@ -10317,7 +10314,7 @@ try {
         "rule-specific suppression",
         originalInfixFactory.replace(
           "    __additive_operator:",
-          "    // oxlint-disable-next-line rule-to-test/contextual-infix-boundary\n    __additive_operator:",
+          "    // eslint-disable-next-line rule-to-test/contextual-infix-boundary\n    __additive_operator:",
         ),
       ),
     ],
@@ -10401,11 +10398,11 @@ new RuleTester().run("inline-keyword-name-boundary", inlineKeywordNameBoundary, 
     ),
     keywordNameBoundaryFixture().replace(
       "_table_handle_value: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-keyword-name-boundary\n_table_handle_value: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-keyword-name-boundary\n_table_handle_value: ($)",
     ),
     keywordNameBoundaryFixture().replace(
       "=> seq(",
-      "=>\n// oxlint-disable-next-line rule-to-test/inline-keyword-name-boundary\nseq(",
+      "=>\n// eslint-disable-next-line rule-to-test/inline-keyword-name-boundary\nseq(",
     ),
     `const unrelated = { _table_handle_value: ($) => ${originalKeywordNameBody} };`,
   ],
@@ -10443,7 +10440,7 @@ const keywordNameBoundaryDirectory = mkdtempSync(join(tmpdir(), "abl-keyword-nam
 try {
   const commonPath = join(keywordNameBoundaryDirectory, "grammar", "core", "common.js");
   const originalModule = `export default ({ kw }) => ({
-    // oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
+    // eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline
     _table_handle_value: ($) => ${originalKeywordNameBody},
   });`;
   writeFileSync(
@@ -10530,19 +10527,19 @@ const originalStreamModifier = `export default ({ kw }) => ({
 
   __stream_prefix: ($) =>
     seq($._kw_define, optional($.__stream_modifier), $._kw_stream, field("name", $.identifier)),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __stream_modifier: ($) =>
     choice(
       seq(
         alias($._kw_new, $.new_modifier),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("GLOBAL"), $.scope_modifier)),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         alias(kw("SHARED"), $.scope_modifier),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SHARED"), $.scope_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("PRIVATE"), $.access_modifier),
     ),
 });`;
@@ -10570,67 +10567,67 @@ const originalVariableModifier = `export default ({ kw }) => ({
       optional($.__variable_options),
     ),
   __variable_options: ($) => prec.right(seq($.__variable_option, optional($.__variable_options))),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __variable_option: ($) =>
     choice(
       alias($.__variable_extent_phrase, $.extent_phrase),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(kw("SERIALIZE-NAME"), field("serialize_name", $._identifier_or_string_literal)),
       alias($._format_string, $.format_phrase),
       $._color_font_option,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq(kw("COLUMN-LABEL"), field("column_label", $._format_labels)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_context_help_id, field("context_help_id", $._expression)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_decimals, field("decimals", $.number_literal)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("DROP-TARGET"), $.drop_target),
       seq($._kw_label, field("label", $._format_labels)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq(kw("MOUSE-POINTER"), field("mouse_pointer", $._expression)),
       $._initial_phrase,
       $.view_as_phrase,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(seq(optional(kw("NOT")), kw("CASE-SENSITIVE")), $.case_sensitive),
       alias($._kw_no_undo, $.no_undo),
       $.trigger_phrase,
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+  // eslint-disable-next-line tree-sitter-optimize/shared-sequence
   __variable_extent_phrase: ($) => seq($._kw_extent, optional(field("size", $._extent_size))),
   __variable_extents: ($) =>
     prec.right(
-      // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+      // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
       seq(alias($.__variable_extent_phrase, $.extent_phrase), optional($.__variable_extents)),
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __variable_modifier: ($) =>
     choice(
       seq(
         alias($._kw_new, $.new_modifier),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("GLOBAL"), $.scope_modifier)),
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         alias(kw("SHARED"), $.scope_modifier),
       ),
       // A {&NEWGLOBAL}-style macro can stand in for the whole "NEW GLOBAL"
       // phrase, with SHARED still spelled out afterward.
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       seq($.preprocessor_name, alias(kw("SHARED"), $.scope_modifier)),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("SHARED"), $.scope_modifier),
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
         $._member_access_modifier,
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("STATIC"), $.static_modifier)),
         optional($._serialization_modifier),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq(
-        // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         alias(kw("STATIC"), $.static_modifier),
         optional($._member_access_modifier),
         optional($._serialization_modifier),
@@ -10787,14 +10784,14 @@ try {
       "rule suppression",
       originalVariableModifier.replace(
         "  __variable_modifier:",
-        "  // oxlint-disable-next-line rule-to-test/shared-modifier-alias-sequence\n  __variable_modifier:",
+        "  // eslint-disable-next-line rule-to-test/shared-modifier-alias-sequence\n  __variable_modifier:",
       ),
     ],
     [
       "branch suppression",
       originalVariableModifier.replace(
         "      seq(\n        alias($._kw_new",
-        "      // oxlint-disable-next-line rule-to-test/shared-modifier-alias-sequence\n      seq(\n        alias($._kw_new",
+        "      // eslint-disable-next-line rule-to-test/shared-modifier-alias-sequence\n      seq(\n        alias($._kw_new",
       ),
     ],
   ])
@@ -10866,11 +10863,11 @@ new RuleTester().run("inline-mixed-symbol-choice-boundary", inlineMixedSymbolCho
     mixedSelectorFixture(undefined, undefined, true, "", 'root: ($) => $["_type_or_string"],'),
     mixedSelectorFixture().replace(
       "_type_or_string: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-mixed-symbol-choice-boundary\n_type_or_string: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-mixed-symbol-choice-boundary\n_type_or_string: ($)",
     ),
     mixedSelectorFixture().replace(
       "=> choice(",
-      "=>\n// oxlint-disable-next-line rule-to-test/inline-mixed-symbol-choice-boundary\nchoice(",
+      "=>\n// eslint-disable-next-line rule-to-test/inline-mixed-symbol-choice-boundary\nchoice(",
     ),
     `const unrelated = { _type_or_string: ($) => ${originalMixedSelectorBody} };`,
   ],
@@ -11044,11 +11041,11 @@ new RuleTester().run("inline-keyword-alias-choice-boundary", inlineKeywordAliasC
     keywordAliasFamilyFixture(undefined, undefined, true, "", 'other: ($) => $["_flag_family"],'),
     keywordAliasFamilyFixture().replace(
       "_flag_family: ($)",
-      "// oxlint-disable-next-line rule-to-test/inline-keyword-alias-choice-boundary\n_flag_family: ($)",
+      "// eslint-disable-next-line rule-to-test/inline-keyword-alias-choice-boundary\n_flag_family: ($)",
     ),
     keywordAliasFamilyFixture().replace(
       "=> choice(",
-      "=>\n// oxlint-disable-next-line rule-to-test/inline-keyword-alias-choice-boundary\nchoice(",
+      "=>\n// eslint-disable-next-line rule-to-test/inline-keyword-alias-choice-boundary\nchoice(",
     ),
     `const unrelated = { _flag_family: ($) => ${keywordAliasFamilyBody} };`,
   ],
@@ -11233,11 +11230,11 @@ new RuleTester().run("contextual-scalar-name-boundary", contextualScalarNameBoun
     ),
     scalarNameBoundaryFixture().replace(
       "_identifier_or_string_literal: ($)",
-      "// oxlint-disable-next-line rule-to-test/contextual-scalar-name-boundary\n_identifier_or_string_literal: ($)",
+      "// eslint-disable-next-line rule-to-test/contextual-scalar-name-boundary\n_identifier_or_string_literal: ($)",
     ),
     scalarNameBoundaryFixture().replace(
       "=> choice(",
-      "=>\n// oxlint-disable-next-line rule-to-test/contextual-scalar-name-boundary\nchoice(",
+      "=>\n// eslint-disable-next-line rule-to-test/contextual-scalar-name-boundary\nchoice(",
     ),
     "const unrelated = { _value: ($) => choice($.identifier, $.string_literal) };",
   ],
@@ -11386,11 +11383,11 @@ new RuleTester().run("contextual-keyword-choice-boundary", contextualKeywordChoi
     keywordChoiceBoundaryFixture(undefined, undefined, "alias($._selector, $.flag)"),
     keywordChoiceBoundaryFixture().replace(
       "_selector: ($)",
-      "// oxlint-disable-next-line rule-to-test/contextual-keyword-choice-boundary\n_selector: ($)",
+      "// eslint-disable-next-line rule-to-test/contextual-keyword-choice-boundary\n_selector: ($)",
     ),
     keywordChoiceBoundaryFixture().replace(
       "_selector: ($)",
-      "// oxlint-disable rule-to-test/contextual-keyword-choice-boundary\n_selector: ($)",
+      "/* eslint-disable rule-to-test/contextual-keyword-choice-boundary */\n_selector: ($)",
     ),
     beforeParameterDirectionBoundary.replace("    $._parameter_direction,\n", ""),
   ],
@@ -11541,15 +11538,15 @@ new RuleTester().run("contextual-keyword-prefix-boundary", contextualKeywordPref
     ),
     keywordPrefixBoundaryFixture().replace(
       "clause: ($)",
-      "// oxlint-disable-next-line rule-to-test/contextual-keyword-prefix-boundary\nclause: ($)",
+      "// eslint-disable-next-line rule-to-test/contextual-keyword-prefix-boundary\nclause: ($)",
     ),
     keywordPrefixBoundaryFixture().replace(
       "=> seq($._kw_style",
-      "=>\n// oxlint-disable-next-line rule-to-test/contextual-keyword-prefix-boundary\nseq($._kw_style",
+      "=>\n// eslint-disable-next-line rule-to-test/contextual-keyword-prefix-boundary\nseq($._kw_style",
     ),
     keywordPrefixBoundaryFixture().replace(
       "clause: ($)",
-      "// oxlint-disable rule-to-test/contextual-keyword-prefix-boundary\nclause: ($)",
+      "/* eslint-disable rule-to-test/contextual-keyword-prefix-boundary */\nclause: ($)",
     ),
     beforeColorKeywordBoundary.replace("[$._kw_color]", "[]"),
     `// export const inline = ($) => [$._kw_style];
@@ -11720,11 +11717,11 @@ new RuleTester().run("leading-keyword-field-boundary", leadingKeywordFieldBounda
     keywordFieldBoundaryFixture(undefined, undefined, "", (body) => `prec.dynamic(1, ${body})`),
     beforeAvailableKeywordBoundary.replace(
       "  available_expression:",
-      "  // oxlint-disable-next-line rule-to-test/leading-keyword-field-boundary\n  available_expression:",
+      "  // eslint-disable-next-line rule-to-test/leading-keyword-field-boundary\n  available_expression:",
     ),
     beforeAvailableKeywordBoundary.replace(
       "export default",
-      "// oxlint-disable rule-to-test/leading-keyword-field-boundary\nexport default",
+      "/* eslint-disable rule-to-test/leading-keyword-field-boundary */\nexport default",
     ),
     beforeAvailableKeywordBoundary.replace(
       'seq(choice(kw("AVAIL"), kw("AVAILABLE")),',
@@ -11905,15 +11902,15 @@ new RuleTester().run("contextual-keyword-alias-tail-inline", contextualKeywordAl
     keywordAliasTailFixture().replace("$.string_literal", "$[unknown]"),
     keywordAliasTailFixture().replace(
       "clause: ($)",
-      "// oxlint-disable-next-line rule-to-test/contextual-keyword-alias-tail-inline\nclause: ($)",
+      "// eslint-disable-next-line rule-to-test/contextual-keyword-alias-tail-inline\nclause: ($)",
     ),
     keywordAliasTailFixture().replace(
       "_markers: ($)",
-      "// oxlint-disable-next-line rule-to-test/contextual-keyword-alias-tail-inline\n_markers: ($)",
+      "// eslint-disable-next-line rule-to-test/contextual-keyword-alias-tail-inline\n_markers: ($)",
     ),
     keywordAliasTailFixture().replace(
       "export default",
-      "// oxlint-disable rule-to-test/contextual-keyword-alias-tail-inline\nexport default",
+      "/* eslint-disable rule-to-test/contextual-keyword-alias-tail-inline */\nexport default",
     ),
     keywordAliasTailFixture().replace(
       'field("value", choice($._expression, $._markers)), optional($.suffix)',
@@ -12066,15 +12063,15 @@ new RuleTester().run("keyword-list-head-extraction", keywordListHeadExtraction, 
     ),
     keywordListHeadFixture().replace(
       "option: ($)",
-      "// oxlint-disable-next-line rule-to-test/keyword-list-head-extraction\noption: ($)",
+      "// eslint-disable-next-line rule-to-test/keyword-list-head-extraction\noption: ($)",
     ),
     keywordListHeadFixture().replace(
       "__demo_tail: ($)",
-      "// oxlint-disable-next-line rule-to-test/keyword-list-head-extraction\n__demo_tail: ($)",
+      "// eslint-disable-next-line rule-to-test/keyword-list-head-extraction\n__demo_tail: ($)",
     ),
     keywordListHeadFixture().replace(
       "export default",
-      "// oxlint-disable rule-to-test/keyword-list-head-extraction\nexport default",
+      "/* eslint-disable rule-to-test/keyword-list-head-extraction */\nexport default",
     ),
     keywordListHeadFixture().replace("optional($.__demo_tail))", 'optional($.__demo_tail), ")")'),
     keywordListHeadFixture()
@@ -12234,15 +12231,15 @@ new RuleTester().run("paired-marker-field-prefix", pairedMarkerFieldPrefix, {
     pairedMarkerFieldFixture("seq(...parts)"),
     pairedMarkerFieldFixture().replace(
       "__demo_reference: ($)",
-      "// oxlint-disable-next-line rule-to-test/paired-marker-field-prefix\n__demo_reference: ($)",
+      "// eslint-disable-next-line rule-to-test/paired-marker-field-prefix\n__demo_reference: ($)",
     ),
     pairedMarkerFieldFixture(
-      `// oxlint-disable-next-line rule-to-test/paired-marker-field-prefix\n${pairedMarkerFieldBody}`,
+      `// eslint-disable-next-line rule-to-test/paired-marker-field-prefix\n${pairedMarkerFieldBody}`,
     ),
     pairedMarkerFieldFixture(
       pairedMarkerFieldBody.replace(
         "$._kw_new",
-        "// oxlint-disable-next-line rule-to-test/paired-marker-field-prefix\n$._kw_new",
+        "// eslint-disable-next-line rule-to-test/paired-marker-field-prefix\n$._kw_new",
       ),
     ),
     `const unrelated = { reference: ($) => ${pairedMarkerFieldBody} };`,
@@ -12282,7 +12279,7 @@ new RuleTester().run("paired-marker-field-prefix", pairedMarkerFieldPrefix, {
       name: "other rule directives do not suppress this suggestion",
       code: pairedMarkerFieldFixture().replace(
         "__demo_reference: ($)",
-        "// oxlint-disable-next-line rule-to-test/body-extraction\n__demo_reference: ($)",
+        "// eslint-disable-next-line rule-to-test/body-extraction\n__demo_reference: ($)",
       ),
       errors: 1,
     },
@@ -12385,21 +12382,21 @@ try {
       ),
       optionalFlagChoiceFixture().replace(
         "__demo_options: ($)",
-        "// oxlint-disable-next-line rule-to-test/optional-flag-choice-extraction\n__demo_options: ($)",
+        "// eslint-disable-next-line rule-to-test/optional-flag-choice-extraction\n__demo_options: ($)",
       ),
       optionalFlagChoiceFixture(
-        `// oxlint-disable-next-line rule-to-test/optional-flag-choice-extraction\n${optionalFlagChoiceBody}`,
+        `// eslint-disable-next-line rule-to-test/optional-flag-choice-extraction\n${optionalFlagChoiceBody}`,
       ),
       optionalFlagChoiceFixture(
         optionalFlagChoiceBody.replace(
           "choice(",
-          "// oxlint-disable-next-line rule-to-test/optional-flag-choice-extraction\nchoice(",
+          "// eslint-disable-next-line rule-to-test/optional-flag-choice-extraction\nchoice(",
         ),
       ),
       optionalFlagChoiceFixture(
         optionalFlagChoiceBody.replace(
           'optional(alias(kw("APPEND")',
-          '// oxlint-disable-next-line rule-to-test/optional-flag-choice-extraction\noptional(alias(kw("APPEND")',
+          '// eslint-disable-next-line rule-to-test/optional-flag-choice-extraction\noptional(alias(kw("APPEND")',
         ),
       ),
       "const unrelated = { flags: ($) => " + optionalFlagChoiceBody + " };",
@@ -12455,7 +12452,7 @@ try {
         ...optionalFlagChoiceCase(
           optionalFlagChoiceFixture().replace(
             "__demo_options: ($)",
-            "// oxlint-disable-next-line rule-to-test/body-extraction\n__demo_options: ($)",
+            "// eslint-disable-next-line rule-to-test/body-extraction\n__demo_options: ($)",
           ),
         ),
         name: "a different rule suppression does not hide the candidate",
@@ -12624,18 +12621,18 @@ try {
       ...["__demo_body: ($)", "__demo_convert: ($)"].map((target) =>
         optionalAliasTailFixture().replace(
           target,
-          `// oxlint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${target}`,
+          `// eslint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${target}`,
         ),
       ),
       optionalAliasTailFixture(
-        `// oxlint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${optionalAliasTailBody}`,
+        `// eslint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${optionalAliasTailBody}`,
       ),
       ...["optional(choice(", "choice(", 'alias(kw("NO-CONVERT")', "alias($.__demo_convert"].map(
         (target) =>
           optionalAliasTailFixture(
             optionalAliasTailBody.replace(
               target,
-              `// oxlint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${target}`,
+              `// eslint-disable-next-line rule-to-test/optional-alias-tail-extraction\n${target}`,
             ),
           ),
       ),
@@ -12720,7 +12717,7 @@ try {
         ...optionalAliasTailCase(
           optionalAliasTailFixture().replace(
             "__demo_body: ($)",
-            "// oxlint-disable-next-line rule-to-test/body-extraction\n__demo_body: ($)",
+            "// eslint-disable-next-line rule-to-test/body-extraction\n__demo_body: ($)",
           ),
         ),
         name: "another rule's suppression does not hide this suggestion",

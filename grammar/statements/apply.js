@@ -24,7 +24,7 @@ export default ({ kw }) => ({
     seq(
       $._kw_in,
       choice(
-        // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+        // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         seq($._kw_browse, field("browse", $.identifier)),
         $._frame_identifier_phrase,
         seq($._kw_menu, field("menu", $.identifier)),

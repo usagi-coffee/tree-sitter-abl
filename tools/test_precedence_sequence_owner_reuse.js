@@ -1,12 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { precedenceSequenceOwnerReuse } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { precedenceSequenceOwnerReuse } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-precedence-sequence-owner-"));
 const id = "precedence-sequence-owner-reuse";
-const disable = `// oxlint-disable-next-line rule-to-test/${id}\n`;
+const disable = `// eslint-disable-next-line rule-to-test/${id}\n`;
 const payload = 'seq(kw("PAGES"), optional(field("count", $.integer)))';
 const suffix = `optional(prec.right("binding", ${payload}))`;
 const choice = `choice(
@@ -142,7 +142,7 @@ try {
       ),
       diagnostic(
         "unrelated suppression",
-        source.replace("__pages:", "\n// oxlint-disable-next-line unrelated/rule\n__pages:"),
+        source.replace("__pages:", "\n// eslint-disable-next-line unrelated/rule\n__pages:"),
       ),
     ],
   });

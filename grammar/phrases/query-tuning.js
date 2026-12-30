@@ -1,10 +1,10 @@
 export default ({ kw }) => ({
   query_tuning_phrase: ($) => seq($.__query_tuning_prefix, ")"),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence
   __query_tuning_prefix: ($) => seq(kw("QUERY-TUNING"), "(", $.__query_tuning_options),
   __query_tuning_options: ($) =>
     prec.right(seq($.__query_tuning_option, optional($.__query_tuning_options))),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __query_tuning_option: ($) =>
     choice(
       alias(kw("ARRAY-MESSAGE"), $.array_message),

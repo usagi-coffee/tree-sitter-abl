@@ -5,7 +5,7 @@ export default ({ kw }) => ({
     seq(
       kw("WAIT-FOR"),
       choice(
-        // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+        // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
         seq(
           alias($.__wait_for_of_phrase, $.of_phrase),
           optional($.__wait_for_of_tail),
@@ -17,14 +17,14 @@ export default ({ kw }) => ({
         ),
       ),
     ),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
+  // eslint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/optional-tail-choice-collapse
   __wait_for_focus_pause_tail: ($) =>
     choice(
       seq(
         alias($.__wait_for_focus_phrase, $.focus_phrase),
         optional(alias($.__wait_for_pause_phrase, $.pause_phrase)),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+      // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
       alias($.__wait_for_pause_phrase, $.pause_phrase),
     ),
   __wait_for_of_phrase: ($) =>
@@ -34,15 +34,15 @@ export default ({ kw }) => ({
       field("widgets", prec.right($.__wait_for_widgets)),
     ),
   __wait_for_of_tail: ($) =>
-    // oxlint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
+    // eslint-disable-next-line tree-sitter-optimize/phrase-alias-extraction
     seq($._kw_or, alias($.__wait_for_of_phrase, $.of_phrase), optional($.__wait_for_of_tail)),
-  // oxlint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
+  // eslint-disable-next-line tree-sitter-optimize/contextual-keyword-prefix-boundary
   __wait_for_focus_phrase: ($) => seq($._kw_focus, field("focus", $.widget_phrase)),
   __wait_for_pause_phrase: ($) => seq(kw("PAUSE"), field("duration", $._expression)),
 
-  // oxlint-disable-next-line tree-sitter-optimize/left-recursive-list
+  // eslint-disable-next-line tree-sitter-optimize/left-recursive-list
   __wait_for_widgets: ($) => seq($.widget_phrase, optional(seq(",", $.__wait_for_widgets))),
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-field-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-field-sequence
   __wait_for_event_list: ($) =>
     seq($._events, optional(seq(optional(","), $.__wait_for_event_list))),
 });

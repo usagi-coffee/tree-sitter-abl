@@ -21,7 +21,7 @@ function sourceStructure(source, id) {
     offset = token.offset + value.length;
     if (comment) {
       const directive = value.match(
-        /^(?:\/\/|\/\*)\s*(?:oxlint|eslint)-(disable-next-line|disable-line|disable|enable)\b([^\r\n]*)/,
+        /^(?:\/\/|\/\*)\s*eslint-(disable-next-line|disable-line|disable|enable)\b([^\r\n]*)/,
       );
       if (directive && directiveTargetsRule({ value: directive[2].replace(/\*\/$/, "") }, id)) {
         const type = directive[1];

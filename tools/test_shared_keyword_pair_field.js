@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedKeywordPairFieldInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedKeywordPairFieldInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-shared-keyword-pair-"));
 const sequence = 'seq($._kw_for, kw("TENANT"), field("tenant", $._expression))';
@@ -90,7 +90,7 @@ try {
           `rule-specific suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/shared-keyword-pair-field-inline\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/shared-keyword-pair-field-inline\n${part}`,
           ),
         ),
       ),
@@ -143,7 +143,7 @@ try {
           "unrelated suppression",
           before.replace(
             "_tenant:",
-            "// oxlint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline\n_tenant:",
+            "// eslint-disable-next-line tree-sitter-optimize/shared-keyword-field-inline\n_tenant:",
           ),
         ),
         errors: [{ message }],

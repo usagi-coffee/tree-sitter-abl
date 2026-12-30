@@ -7,9 +7,9 @@ export default ({ kw }) => ({
       choice(
         $._kw_off,
         seq(
-          // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+          // eslint-disable-next-line tree-sitter-optimize/shared-sequence
           optional(seq($._kw_row, field("row", $._expression))),
-          // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+          // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
           optional(seq(kw("COLUMN", { offset: 3 }), field("column", $._expression))),
         ),
       ),

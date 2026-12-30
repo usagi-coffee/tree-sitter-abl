@@ -1,16 +1,16 @@
 export default ({ kw }) => ({
   output_statement: ($) => seq($.__output_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __output_prefix: ($) => seq($._kw_output, optional($._stream_phrase), $.__output_body),
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __output_body: ($) =>
     choice(
       alias($._kw_close, $.close),
       seq(
         $._kw_to,
         $.__output_to_target,
-        // oxlint-disable-next-line tree-sitter-optimize/recurse
+        // eslint-disable-next-line tree-sitter-optimize/recurse
         repeat(
           choice(
             $.preprocessor_name,
@@ -19,16 +19,16 @@ export default ({ kw }) => ({
             alias($._kw_collate, $.collate),
             alias(kw("LANDSCAPE"), $.landscape),
             alias(kw("PORTRAIT"), $.portrait),
-            // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
             alias(kw("APPEND"), $.append),
-            // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+            // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
             alias(kw("BINARY"), $.binary),
             alias(kw("KEEP-MESSAGES"), $.keep_messages),
             $.__output_shared_option,
           ),
         ),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
       seq($._kw_through, $._program_target, optional($.__output_through_tail)),
     ),
 
@@ -50,12 +50,12 @@ export default ({ kw }) => ({
       $.__output_shared_options,
     ),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/choice-subset
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/choice-subset
   __output_shared_option: ($) =>
     choice(
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("ECHO"), $.echo),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("NO-ECHO"), $.no_echo),
       seq(
         $._kw_map,
@@ -64,7 +64,7 @@ export default ({ kw }) => ({
           choice(
             seq(
               $.identifier,
-              // oxlint-disable-next-line tree-sitter-optimize/recurse
+              // eslint-disable-next-line tree-sitter-optimize/recurse
               repeat(seq("/", $.identifier)),
             ),
             $.string_literal,
@@ -74,7 +74,7 @@ export default ({ kw }) => ({
       alias(kw("NO-MAP"), $.no_map),
       alias(kw("PAGED"), $.paged),
       alias($.__output_page_size_phrase, $.page_size_phrase),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("UNBUFFERED"), $.unbuffered),
       alias($._convert_phrase, $.convert_phrase),
     ),
@@ -83,10 +83,10 @@ export default ({ kw }) => ({
 
   __output_page_size_phrase: ($) =>
     seq($._kw_page_size, field("page_size", $.__output_numeric_value)),
-  // oxlint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/multi-use-private-choice-inline
   __output_numeric_value: ($) => choice($.number_literal, $.preprocessor_name, $._value_expression),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/single-use-choice
   __output_to_target: ($) =>
     choice(
       prec.right(
@@ -99,7 +99,7 @@ export default ({ kw }) => ({
         "file",
         choice($.opsys_file, $.string_literal, $.preprocessor_name, $.identifier, $.qualified_name),
       ),
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       alias(kw("TERMINAL"), $.terminal),
       $._value_expression,
       alias($._kw_clipboard, $.clipboard),

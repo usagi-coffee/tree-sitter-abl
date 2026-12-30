@@ -1,5 +1,5 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseKeywordSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseKeywordSequence } from "../lint/index.js";
 
 const action =
   'field("action", choice(alias($._kw_get, $.identifier), alias(kw("REQUEST"), $.identifier)))';
@@ -49,11 +49,11 @@ new RuleTester().run("single-use-keyword-sequence", singleUseKeywordSequence, {
     `${before}\nconst computedUse = ($) => $[name];`,
     before.replace(
       definition,
-      `// oxlint-disable-next-line rule-to-test/single-use-keyword-sequence\n  ${definition}`,
+      `// eslint-disable-next-line rule-to-test/single-use-keyword-sequence\n  ${definition}`,
     ),
     before.replace(
       use,
-      `// oxlint-disable-next-line rule-to-test/single-use-keyword-sequence\n    ${use}`,
+      `// eslint-disable-next-line rule-to-test/single-use-keyword-sequence\n    ${use}`,
     ),
   ].map((code) => ({ code, filename: "grammar.js" })),
   invalid: [
@@ -86,7 +86,7 @@ const compoundBefore = `export default grammar({ rules: {
 const compoundMessage =
   /choice-arm suffix use.*after a field-wrapped keyword alias.*required fields, shared phrase and keyword clauses/;
 const disableKeywordSequence =
-  "// oxlint-disable-next-line rule-to-test/single-use-keyword-sequence";
+  "// eslint-disable-next-line rule-to-test/single-use-keyword-sequence";
 
 new RuleTester().run("single-use-keyword-sequence", singleUseKeywordSequence, {
   valid: [

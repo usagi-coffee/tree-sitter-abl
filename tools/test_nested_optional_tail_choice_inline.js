@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { nestedOptionalTailChoiceInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { nestedOptionalTailChoiceInline } from "../lint/index.js";
 
 const ruleId = "nested-optional-tail-choice-inline";
 const use = "$.__canvas_after_region";
@@ -24,7 +24,7 @@ const rules = `{
   __canvas_grid_overlay: ($) => ${sourceBody},
 }`;
 const before = `export default ({ kw }) => (${rules});`;
-const suppression = `// oxlint-disable-next-line rule-to-test/${ruleId}`;
+const suppression = `// eslint-disable-next-line rule-to-test/${ruleId}`;
 const directory = mkdtempSync(join(tmpdir(), "abl-nested-optional-tail-"));
 const fixture = (name, code = before) => ({
   name,
@@ -175,7 +175,7 @@ try {
           "other rule suppression on the owner",
           before.replace(
             "  __canvas_tail:",
-            "  // oxlint-disable-next-line rule-to-test/optional-tail-choice-collapse\n  __canvas_tail:",
+            "  // eslint-disable-next-line rule-to-test/optional-tail-choice-collapse\n  __canvas_tail:",
           ),
         ),
         errors: [{ message }],

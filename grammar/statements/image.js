@@ -6,16 +6,16 @@ export default ({ kw }) => ({
 
   __image_options: ($) => prec.right(seq($.__image_option, optional($.__image_options))),
 
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction
   __image_option: ($) =>
     choice(
       $.image_phrase,
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_like, field("like", $.identifier)),
       $.size_phrase,
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_bgcolor, field("bgcolor", $._expression)),
-      // oxlint-disable-next-line tree-sitter-optimize/shared-sequence
+      // eslint-disable-next-line tree-sitter-optimize/shared-sequence
       seq($._kw_fgcolor, field("fgcolor", $._expression)),
       alias(kw("CONVERT-3D-COLORS"), $.convert_3d_colors),
       seq($._kw_tooltip, field("tooltip", $._identifier_or_string_literal_value)),

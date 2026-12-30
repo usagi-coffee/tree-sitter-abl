@@ -1,5 +1,5 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { optionalNumericPairExtraction } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { optionalNumericPairExtraction } from "../lint/index.js";
 
 const first = 'kw("MAX-VALUE"), field("max", $.number_literal)';
 const second = 'kw("MIN-VALUE"), field("min", $.number_literal)';
@@ -16,7 +16,7 @@ const fixture = `export default ({ kw }) => ({
     ${tail},
   ),
 });`;
-const suppress = "// oxlint-disable-next-line rule-to-test/optional-numeric-pair-extraction";
+const suppress = "// eslint-disable-next-line rule-to-test/optional-numeric-pair-extraction";
 const message = /required keyword and numeric-field pairs in either order.*hidden rule.*call site/;
 
 new RuleTester().run("optional-numeric-pair-extraction", optionalNumericPairExtraction, {

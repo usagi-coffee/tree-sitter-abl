@@ -180,7 +180,7 @@ instead of the `persistent` option.
 
 When optimizing
 
-- Read nearby `oxlint-disable-next-line: tree-sitter-optimize/...` comments before choosing an optimization. They mark transformations that were already tried at that location and rejected. Preserve these comments and do not retry the marked transformation unless the user explicitly asks to revisit it; look for other optimization candidates.
+- Read nearby `eslint-disable-next-line tree-sitter-optimize/...` comments before choosing an optimization. They mark transformations that were already tried at that location and rejected. Preserve these comments and do not retry the marked transformation unless the user explicitly asks to revisit it; look for other optimization candidates.
 - Preserve accepted and rejected syntax; do not weaken the grammar.
 - Preserve syntax-tree shape, including fields, aliases, and child ordering.
 - Preserve public and hidden node visibility.

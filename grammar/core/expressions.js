@@ -10,7 +10,7 @@ export default ({ kw }) => ({
     ),
 
   // Already listed in grammar.inline; this module only contains one of its callers.
-  // oxlint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/inline-dispatcher-boundary, tree-sitter-optimize/single-use-shared-choice-inline
+  // eslint-disable-next-line tree-sitter-optimize/body-extraction, tree-sitter-optimize/inline-dispatcher-boundary, tree-sitter-optimize/single-use-shared-choice-inline
   _primary_expression: ($) =>
     choice(
       prec("preprocessor", $.if_preprocessor_directive),
@@ -39,7 +39,7 @@ export default ({ kw }) => ({
       $.boolean_literal,
       $.null_literal,
       $.input_expression,
-      // oxlint-disable-next-line tree-sitter-optimize/forwarded-alias-reuse
+      // eslint-disable-next-line tree-sitter-optimize/forwarded-alias-reuse
       alias($.include_expression, $.include_file_reference),
     ),
 });

@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { optionalChoicePrefixHoist } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { optionalChoicePrefixHoist } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-choice-prefix-"));
 const fixture = readFileSync(
@@ -153,7 +153,7 @@ try {
           `rule-specific suppression at ${part}`,
           fixture.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/optional-choice-prefix-hoist\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/optional-choice-prefix-hoist\n${part}`,
           ),
         ),
       ),

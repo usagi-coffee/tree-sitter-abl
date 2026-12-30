@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { sharedFieldOptionalTailInline } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { sharedFieldOptionalTailInline } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-shared-field-tail-"));
 const sequence = 'seq(field("target", $.identifier), optional($._qualifier))';
@@ -79,7 +79,7 @@ try {
           `rule-specific suppression at ${part}`,
           before.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/shared-field-optional-tail-inline\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/shared-field-optional-tail-inline\n${part}`,
           ),
         ),
       ),
@@ -137,7 +137,7 @@ try {
           "unrelated suppression",
           before.replace(
             "_target:",
-            "// oxlint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline\n_target:",
+            "// eslint-disable-next-line tree-sitter-optimize/single-use-shared-sequence-inline\n_target:",
           ),
         ),
         errors: [{ message }],

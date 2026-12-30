@@ -1,7 +1,7 @@
 export default ({ kw }) => ({
   return_statement: ($) => seq($.__return_prefix, $._terminator),
 
-  // oxlint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
+  // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __return_prefix: ($) =>
     seq(
       $._kw_return,

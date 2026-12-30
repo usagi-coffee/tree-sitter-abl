@@ -10,7 +10,7 @@ export default ({ kw }) => ({
       $._kw_alias,
       field("alias", $._alias_name),
       $._kw_for,
-      // oxlint-disable-next-line tree-sitter-optimize/inline-keyword-owner
+      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
       kw("DATABASE"),
       field("database", $._alias_name),
     ),

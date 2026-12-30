@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { singleUseFieldChoiceSequence } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { singleUseFieldChoiceSequence } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-optional-field-choice-"));
 const fixture = readFileSync(
@@ -12,7 +12,7 @@ const fixture = readFileSync(
 const branchName = "__dde_execute_or_terminate_branch";
 const branchDefinition = fixture.slice(
   fixture.indexOf(`  ${branchName}:`),
-  fixture.indexOf("  // oxlint-disable-next-line tree-sitter-optimize/sequence-subset"),
+  fixture.indexOf("  // eslint-disable-next-line tree-sitter-optimize/sequence-subset"),
 );
 const branchBody = branchDefinition
   .slice(branchDefinition.indexOf("seq("))
@@ -142,13 +142,13 @@ try {
           `existing rule suppression at ${part}`,
           fixture.replace(
             part,
-            `\n// oxlint-disable-next-line rule-to-test/single-use-field-choice-sequence\n${part}`,
+            `\n// eslint-disable-next-line rule-to-test/single-use-field-choice-sequence\n${part}`,
           ),
         ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/single-use-field-choice-sequence\n${fixture}`,
+        `/* eslint-disable rule-to-test/single-use-field-choice-sequence */\n${fixture}`,
       ),
     ],
     invalid: [
@@ -176,7 +176,7 @@ try {
           "unrelated suppression",
           fixture.replace(
             `${branchName}:`,
-            `\n// oxlint-disable-next-line unrelated/rule\n${branchName}:`,
+            `\n// eslint-disable-next-line unrelated/rule\n${branchName}:`,
           ),
         ),
         errors: [{ message }],

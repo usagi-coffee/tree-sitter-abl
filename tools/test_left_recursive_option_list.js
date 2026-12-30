@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { leftRecursiveOptionList } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { leftRecursiveOptionList } from "../lint/index.js";
 
 const directory = mkdtempSync(join(tmpdir(), "abl-left-recursive-options-"));
 const body = "prec.right(seq($.__item, optional($.__items)))";
@@ -131,13 +131,13 @@ try {
             `suppression at ${part}`,
             before.replace(
               part,
-              `\n// oxlint-disable-next-line rule-to-test/left-recursive-option-list\n${part}`,
+              `\n// eslint-disable-next-line rule-to-test/left-recursive-option-list\n${part}`,
             ),
           ),
       ),
       testCase(
         "file suppression",
-        `// oxlint-disable rule-to-test/left-recursive-option-list\n${before}`,
+        `/* eslint-disable rule-to-test/left-recursive-option-list */\n${before}`,
       ),
       testCase(
         "measured FORMAT list after rewrite",
@@ -182,7 +182,7 @@ try {
           "unrelated suppression",
           before.replace(
             "__items:",
-            "// oxlint-disable-next-line tree-sitter-optimize/recursive-body-reuse\n__items:",
+            "// eslint-disable-next-line tree-sitter-optimize/recursive-body-reuse\n__items:",
           ),
         ),
         errors: [{ message }],

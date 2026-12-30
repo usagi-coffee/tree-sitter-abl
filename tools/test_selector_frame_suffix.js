@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
-import { selectorFrameSuffix } from "../oxlint/index.js";
+import { RuleTester } from "./rule_tester.js";
+import { selectorFrameSuffix } from "../lint/index.js";
 
 const ruleId = "selector-frame-suffix";
 const owner = "__disable_body";
@@ -104,7 +104,7 @@ try {
       ...[`${owner}:`, `${selector}:`, `${list}:`, frame].map((part) =>
         fixture(
           `rule disabled at ${part}`,
-          before.replace(part, `\n// oxlint-disable-next-line rule-to-test/${ruleId}\n${part}`),
+          before.replace(part, `\n// eslint-disable-next-line rule-to-test/${ruleId}\n${part}`),
         ),
       ),
     ],
