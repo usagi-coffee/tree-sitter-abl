@@ -14,7 +14,17 @@ export default ({ kw }) => ({
     ),
   // eslint-disable-next-line tree-sitter-optimize/single-use-choice
   __trigger_action: ($) =>
-    choice(alias(seq(kw("DO"), $.__trigger_body_tail), $.trigger_body), $.__persistent_trigger),
+    choice(
+      alias(seq(kw("DO"), $.__trigger_body_tail), $.trigger_body),
+      // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
+      seq(
+        alias($.persistent, "PERSISTENT"),
+        $._kw_run,
+        field("procedure", $.__persistent_trigger_procedure),
+        optional($.__persistent_trigger_tail),
+        optional($._terminator_dot),
+      ),
+    ),
 
   // eslint-disable-next-line tree-sitter-optimize/left-recursive-list
   __trigger_event_list: ($) => seq($._events, optional(seq(",", $.__trigger_event_list))),
@@ -43,16 +53,6 @@ export default ({ kw }) => ({
     // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
     seq($._kw_down, optional($._kw_to), optional(field("down", $._expression))),
 
-  __persistent_trigger: ($) =>
-    // eslint-disable-next-line tree-sitter-optimize/non-empty-tail-extraction
-    seq(
-      // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-      kw("PERSISTENT"),
-      $._kw_run,
-      field("procedure", $.__persistent_trigger_procedure),
-      optional($.__persistent_trigger_tail),
-      optional($._terminator_dot),
-    ),
   // eslint-disable-next-line tree-sitter-optimize/single-use-choice, tree-sitter-optimize/single-use-field-choice
   __persistent_trigger_procedure: ($) =>
     choice($._qualified_identifier, $.string_literal, $._aliased_value_expression),

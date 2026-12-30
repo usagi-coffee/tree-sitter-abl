@@ -25,7 +25,7 @@ export default ({ kw }) => ({
     choice(
       alias(kw("CDECL"), $.cdecl),
       seq($._kw_ordinal, field("ordinal", $.number_literal)),
-      alias(kw("PERSISTENT"), $.persistent),
+      $.persistent,
       alias(seq(kw("THREAD-SAFE"), optional(kw("SAFE"))), $.thread_safe),
       alias($.__procedure_external_phrase, $.external_phrase),
       seq($._kw_map, field("name", $.identifier)),
@@ -54,8 +54,7 @@ export default ({ kw }) => ({
         ),
         // eslint-disable-next-line tree-sitter-optimize/shared-sequence
         optional(seq($._kw_ordinal, field("ordinal", $.number_literal))),
-        // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
-        optional(alias(kw("PERSISTENT"), $.persistent)),
+        optional($.persistent),
         // eslint-disable-next-line tree-sitter-optimize/inline-keyword-owner
         optional(alias(kw("THREAD-SAFE"), $.thread_safe)),
       ),

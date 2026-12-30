@@ -162,7 +162,7 @@ export default ({ kw }) => ({
       $._statement,
       // eslint-disable-next-line tree-sitter-optimize/optional-body-extraction
       seq(
-        kw("PERSISTENT"),
+        alias($.persistent, "PERSISTENT"),
         $._kw_run,
         field("procedure", $.identifier),
         optional($.__on_persistent_run_suffix),

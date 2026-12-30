@@ -70,16 +70,13 @@ export default ({ kw }) => ({
       ),
       $._handle_in_widget_pool,
     ),
+  // eslint-disable-next-line tree-sitter-optimize/single-use-optional-sequence
   __create_widget_pool: ($) =>
     seq(
       kw("WIDGET-POOL"),
-      optional(
-        seq(
-          field("pool", $._identifier_or_string_literal_value),
-          optional(alias(kw("PERSISTENT"), $.persistent)),
-        ),
-      ),
+      optional(seq(field("pool", $._identifier_or_string_literal_value), optional($.persistent))),
     ),
+  persistent: ($) => kw("PERSISTENT", { alias: false }),
   // eslint-disable-next-line tree-sitter-optimize/single-use-keyword-sequence, tree-sitter-optimize/single-use-sequence
   __create_server: ($) =>
     seq($._kw_server, field("handle", $.identifier), optional($.assign_phrase)),
